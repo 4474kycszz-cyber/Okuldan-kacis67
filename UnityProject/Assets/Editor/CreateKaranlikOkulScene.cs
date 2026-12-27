@@ -52,8 +52,8 @@ namespace DarkSchool.Editor
                 EditorUserBuildSettings.SwitchActiveBuildTarget(
                     BuildTargetGroup.Android, BuildTarget.Android);
                 PlayerSettings.Android.targetArchitectures =
-                    UnityEditor.Android.AndroidArchitecture.ARM64 |
-                    UnityEditor.Android.AndroidArchitecture.ARMv7;
+                    AndroidArchitecture.ARM64 |
+                    AndroidArchitecture.ARMv7;
 
                 var enabledScenes = System.Array.FindAll(
                     EditorBuildSettings.scenes, scene => scene.enabled);
