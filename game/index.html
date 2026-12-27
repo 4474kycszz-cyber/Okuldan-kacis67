@@ -56,7 +56,7 @@ tree(-15,3);tree(15,5);tree(-16,-17);tree(16,-18);tree(-12,20);tree(13,22);
 box(13,2,-3,.15,4,.15,dark);box(13,4,-3,2,.15,.15,red);box(13,1,-3,2,.15,.15,red);
 const bike=new THREE.Group();for(const z of [-.65,.65]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,8,20),dark);wheel.position.set(0,.48,z);wheel.rotation.y=Math.PI/2;bike.add(wheel)}const frame=mat(0x477d9a);box(0,.8,0,.08,.08,1.3,frame,bike);box(0,.8,-.55,.08,.08,.7,frame,bike);box(0,.8,.55,.08,.08,.7,frame,bike);bike.position.set(-5,.05,1);scene.add(bike);
 // Classroom interior: enterable first-story room
-const room=new THREE.Group();scene.add(room);
+const room=new THREE.Group();room.visible=false;scene.add(room);
 box(0,-.12,-48,18,.24,18,mat(0x8b795f),room);
 box(0,4.2,-57,18,8,.25,mat(0xd7d0c0),room);
 box(-9,4.2,-48,.25,8,18,mat(0xd7d0c0),room);box(9,4.2,-48,.25,8,18,mat(0xd7d0c0),room);
@@ -66,7 +66,7 @@ box(0,2.5,-56.55,6.7,1.9,.08,mat(0x183e38),room);
 box(0,1.2,-55.5,2.2,.12,1.1,wood,room);for(const x of [-.9,.9])for(const z of [-.4,.4])box(x,.58,-55.5+z,.09,1,.09,dark,room);
 for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=-6+col*4,z=-52+row*3;box(x,.85,z,1.8,.14,.85,wood,room);for(const dx of [-.72,.72])for(const dz of [-.28,.28])box(x+dx,.42,z+dz,.07,.85,.07,dark,room)}
 const teacher=human(0,-54,0x554d42,0x252525,.98);teacher.visible=false;teacher.position.set(0,0,-54);
-const classKids=[];for(let i=0;i<8;i++){const x=-6+(i%4)*4,z=-51+Math.floor(i/4)*3;const kid=human(x,z,colors[i%colors.length],0x30333a,.88);kid.visible=false;classKids.push(kid)}
+const classKids=[];for(let i=0;i<8;i++){const x=-6+(i%4)*4,z=-51+Math.floor(i/4)*3;const kid=human(x,z,[0x345b85,0x8a5545,0x54745a,0x6b628e][i%4],0x30333a,.88);kid.visible=false;classKids.push(kid)}
 const ceilingLamp= new THREE.PointLight(0xffe5b7,1.5,24);ceilingLamp.position.set(0,7,-48);room.add(ceilingLamp);
 // students gathered in the yard; small idle motion
 const students=[];const colors=[0x345b85,0x8a5545,0x54745a,0x6b628e,0xb18b4c,0x526b78];
