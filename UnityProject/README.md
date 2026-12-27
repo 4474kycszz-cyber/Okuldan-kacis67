@@ -2,7 +2,7 @@
 
 **Target:** Android + iOS, landscape, third-person over-the-shoulder camera.
 
-This repository now contains a Unity project skeleton and a runtime scene builder. It is a substantial gameplay foundation, but it is **not yet a finished commercial-quality game or a verified mobile build**.
+This repository contains a Unity project skeleton and runtime scene builder. It is a gameplay foundation, **not a finished commercial-quality game or a verified mobile build**.
 
 ## Create the gameplay scene
 
@@ -41,12 +41,18 @@ The next major work is replacing placeholder meshes with properly licensed reali
 
 ## Phone-only workflow
 
-GitHub stores the project but cannot run Unity. If you only have a phone, a compatible cloud Windows/macOS Unity environment or a trusted build service is needed to open the project, import assets, test it, and produce installable builds. iOS signing requires Apple's signing workflow.
+GitHub stores the project but cannot run Unity. A computer with Unity Hub is needed at least once to activate a Unity Personal license and produce the `.ulf` license file. A compatible cloud Unity environment or build service may be another route, but it has not been configured or verified here. iOS signing requires Apple's signing workflow.
 
 ## Automated Android build (GitHub Actions)
 
-The repository now includes `.github/workflows/build-android.yml`. After a valid Unity license is configured as the repository Actions secret named `UNITY_LICENSE`, the workflow can build an Android APK when UnityProject changes or when manually started from the Actions tab. The APK is uploaded as an Actions artifact named `Karanlik-Okul-Android`.
+The repository includes `.github/workflows/build-android.yml`. It checks for these repository Actions secrets before building:
 
-A repository maintainer must configure the Unity Personal license secret before the first successful build. Never put license contents, passwords, or access tokens in source files or chat. The workflow has been added, but it has **not yet completed a successful Unity build**.
+- `UNITY_LICENSE`: contents of the activated Unity Personal `.ulf` license file
+- `UNITY_EMAIL`: email for the Unity account
+- `UNITY_PASSWORD`: password for the Unity account
 
-This automated workflow is only a build pipeline. It does not replace realistic character/environment assets, gameplay completion, device testing, or iOS signing.
+For a Personal license, use Unity Hub on a computer to activate the free license and create the `.ulf` file. Then add the three values privately under GitHub repository **Settings → Secrets and variables → Actions**. Never put license contents, passwords, or access tokens in source files or chat. Follow the official [GameCI activation instructions](https://game.ci/docs/github/activation/).
+
+If the secrets are missing, the workflow will explain that setup is required and will not attempt a build. Once configured, it can build an Android APK when UnityProject changes or when manually started from the Actions tab. The APK is uploaded as an Actions artifact named `Karanlik-Okul-Android`.
+
+The workflow has **not yet completed a successful Unity build**. This automated workflow is only a build pipeline; it does not replace realistic character/environment assets, gameplay completion, device testing, or iOS signing.
