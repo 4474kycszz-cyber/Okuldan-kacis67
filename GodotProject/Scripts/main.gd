@@ -19,6 +19,7 @@ func _ready() -> void:
     _build_player()
     _build_lighting()
     _build_mobile_ui()
+    _add_audio_and_story()
 
 func _build_world() -> void:
     var ground := MeshInstance3D.new()
@@ -177,6 +178,16 @@ func _make_student(pos: Vector3, index: int) -> void:
     head.material_override = skin
     npc.add_child(head)
 
+func _add_audio_and_story() -> void:
+    var audio_script = preload("res://Scripts/audio_manager.gd")
+    var audio_node = audio_script.new()
+    audio_node.name = "AudioManager"
+    add_child(audio_node)
+    var story_script = preload("res://Scripts/story_hud.gd")
+    var story_node = story_script.new()
+    story_node.name = "StoryHUD"
+    add_child(story_node)
+
 func _build_mobile_ui() -> void:
     var controls_script = preload("res://Scripts/mobile_controls.gd")
     var controls = controls_script.new()
@@ -220,3 +231,6 @@ func _physics_process(delta: float) -> void:
     else:
         player.velocity.y = 0
     player.move_and_slide()
+    var audio_node = get_node_or_null("AudioManager")
+    if audio_node:
+        audio_node.update_footsteps(input_vec.length() > 0.08, run_held or Input.is_key_pressed(KEY_SHIFT), delta)
