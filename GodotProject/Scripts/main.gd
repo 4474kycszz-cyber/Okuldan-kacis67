@@ -12,6 +12,7 @@ var gravity := 18.0
 var touch_move := Vector2.ZERO
 var look_touch := -1
 var last_look := Vector2.ZERO
+var run_held := false
 
 func _ready() -> void:
     _build_world()
@@ -177,19 +178,23 @@ func _make_student(pos: Vector3, index: int) -> void:
     npc.add_child(head)
 
 func _build_mobile_ui() -> void:
-    var layer := CanvasLayer.new()
-    add_child(layer)
-    var hint := Label.new()
-    hint.text = "KARANLIK OKUL  •  Bahçeye hoş geldin"
-    hint.position = Vector2(24, 20)
-    hint.add_theme_font_size_override("font_size", 22)
-    layer.add_child(hint)
+    var controls_script = preload("res://Scripts/mobile_controls.gd")
+    var controls = controls_script.new()
+    add_child(controls)
+    controls.move_changed.connect(_on_move_changed)
+    controls.look_changed.connect(_on_look_changed)
+    controls.run_changed.connect(_on_run_changed)
 
-    var help := Label.new()
-    help.text = "Hareket: WASD / ok tuşları   •   Kamera: fare"
-    help.position = Vector2(24, 52)
-    help.add_theme_font_size_override("font_size", 15)
-    layer.add_child(help)
+func _on_move_changed(value: Vector2) -> void:
+    touch_move = value
+
+func _on_look_changed(delta: Vector2) -> void:
+    camera_pivot.rotate_y(-delta.x * 0.006)
+    camera.rotate_x(-delta.y * 0.004)
+    camera.rotation.x = clamp(camera.rotation.x, deg_to_rad(-35), deg_to_rad(25))
+
+func _on_run_changed(pressed: bool) -> void:
+    run_held = pressed
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
@@ -200,13 +205,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
     if player == null:
         return
-    var input_vec := Vector2(
+    var keyboard_vec := Vector2(
         Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left"),
         Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
     )
+    var input_vec := touch_move if touch_move.length() > 0.08 else keyboard_vec
     var direction := (camera_pivot.global_basis * Vector3(input_vec.x, 0, input_vec.y)).normalized()
     direction.y = 0
-    var target_speed := run_speed if Input.is_key_pressed(KEY_SHIFT) else speed
+    var target_speed := run_speed if (run_held or Input.is_key_pressed(KEY_SHIFT)) else speed
     player.velocity.x = direction.x * target_speed
     player.velocity.z = direction.z * target_speed
     if not player.is_on_floor():
