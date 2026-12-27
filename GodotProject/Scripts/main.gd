@@ -37,6 +37,9 @@ func _build_world() -> void:
     _make_box("LeftWing", Vector3(-19, 3.5, 21), Vector3(10, 7, 16), Color(0.58, 0.57, 0.51))
     _make_box("RightWing", Vector3(19, 3.5, 21), Vector3(10, 7, 16), Color(0.58, 0.57, 0.51))
     _make_box("EntranceCanopy", Vector3(0, 5.0, 12.8), Vector3(9, 0.45, 3.5), Color(0.24, 0.28, 0.30))
+    _make_entrance_sign()
+    _make_box("EntranceDoorLeft", Vector3(-0.72, 1.65, 13.82), Vector3(1.35, 3.3, 0.16), Color(0.18, 0.25, 0.29))
+    _make_box("EntranceDoorRight", Vector3(0.72, 1.65, 13.82), Vector3(1.35, 3.3, 0.16), Color(0.18, 0.25, 0.29))
     _make_box("CourtyardPath", Vector3(0, 0.01, 0), Vector3(7, 0.03, 24), Color(0.38, 0.38, 0.35))
     _make_box("BackWall", Vector3(0, 1.5, 33), Vector3(52, 3, 0.5), Color(0.38, 0.40, 0.38))
 
@@ -135,6 +138,24 @@ func _make_box(label: String, pos: Vector3, size: Vector3, color: Color) -> void
     collision.shape = shape
     node.add_child(collision)
     add_child(node)
+
+func _make_entrance_sign() -> void:
+    # School name sign, facing the courtyard and the arriving player.
+    _make_box("SchoolNameSignBoard", Vector3(0, 6.45, 13.72), Vector3(9.4, 1.25, 0.24), Color(0.10, 0.16, 0.22))
+    var sign_text := Label3D.new()
+    sign_text.name = "SchoolNameText"
+    sign_text.text = "ZONGULDAK MERKEZ ORTAOKULU"
+    sign_text.position = Vector3(0, 6.43, 13.575)
+    sign_text.font_size =  sixty_four()
+    sign_text.pixel_size = 0.012
+    sign_text.outline_size = 8
+    sign_text.modulate = Color(0.98, 0.95, 0.82)
+    sign_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    sign_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+    add_child(sign_text)
+
+func sixty_four() -> int:
+    return 64
 
 func _make_tree(pos: Vector3) -> void:
     var trunk := MeshInstance3D.new()
