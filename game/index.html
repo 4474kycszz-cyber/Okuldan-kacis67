@@ -24,11 +24,18 @@ try {
 }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c2);scene.fog=new THREE.Fog(0x9bb4c2,35,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe6f2ff,0x59614b,1.8));
-const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const grass=mat(0x56734d),path=mat(0xb5aa91),concrete=mat(0x9a9a91),cream=mat(0xd9d0b9),trim=mat(0x8b765e),glass= new THREE.MeshStandardMaterial({color:0x476979,roughness:.3,metalness:.1}),roof=mat(0x56545a),wood=mat(0x76513a),dark=mat(0x303840),skin=mat(0xd4a783),blue=mat(0x345b85),navy=mat(0x26384c),red=mat(0x934e43),white=mat(0xe5e2d9),leaf=mat(0x426342);
+function makeSurfaceTexture(base,seed=1,scale=1){
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+ let n=seed;const rand=()=>{n=(n*1664525+1013904223)>>>0;return n/4294967296};
+ for(let i=0;i<16000;i++){const v=rand();ctx.fillStyle=v>.5?'rgba(255,255,255,.055)':'rgba(0,0,0,.055)';const s=rand()*3+0.4;ctx.fillRect(rand()*512,rand()*512,s,s)}
+ const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(scale,scale);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;
+}
+const grass=mat(0x789064),path=mat(0xb9ad94),concrete=mat(0xa5a49c),cream=mat(0xe0d8c6),trim=mat(0x8b765e),glass= new THREE.MeshStandardMaterial({color:0x476979,roughness:.22,metalness:.16}),roof=mat(0x56545a),wood=mat(0x76513a),dark=mat(0x303840),skin=mat(0xd4a783),blue=mat(0x345b85),navy=mat(0x26384c),red=mat(0x934e43),white=mat(0xe5e2d9),leaf=mat(0x426342);
+grass.map=makeSurfaceTexture('#71875c',11,7);path.map=makeSurfaceTexture('#b7aa91',24,2);concrete.map=makeSurfaceTexture('#999991',37,3);cream.map=makeSurfaceTexture('#d9d1bf',42,2);wood.map=makeSurfaceTexture('#76513a',55,1);
 function box(x,y,z,sx,sy,sz,m,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function human(x,z,shirt,pants,scale=1){
  const g=new THREE.Group(), clothing=mat(shirt), trouser=mat(pants), shoe=mat(0x20242a), hairMat=mat(0x30251f), eye=mat(0x211b18), skinMat=mat(0xd4a783);
@@ -57,10 +64,10 @@ function human(x,z,shirt,pants,scale=1){
  g.userData={arms,legs,elbows,knees,feet,head,torso};g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);return g
 }
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2.5,8),wood);trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15-i*.12,1),leaf);crown.position.set(x+(i-1)*.35,3+Math.sin(i)*.25,z+(i%2)*.25);crown.castShadow=true;scene.add(crown)}}
-box(0,-.25,0,100,.5,100,grass);box(0,.02,5,13,.08,72,path);box(0,.08,-18,34,.16,20,concrete);
+box(0,-.25,0,100,.5,100,grass);box(0,.02,5,13,.08,72,path);box(0,.08,-18,34,.16,20,concrete);\n// Courtyard paving seams, drainage and edge curbs add scale and surface detail.\nfor(let z=-27;z<28;z+=4)box(0,.067,z,12.8,.012,.025,mat(0x8f8879));\nfor(const x of [-6.65,6.65])box(x,.12,5,.12,.2,72,mat(0x777b72));\nfor(let x=-15;x<=15;x+=3)box(x,.17,-28.2,.12,.28,.12,trim);
 // School building, entrance and windows
-box(0,5,-37,36,10,13,cream);box(0,10.1,-37,37,.5,14,roof);box(0,1.6,-30.35,7,3.2,.35,trim);
-box(0,3.08,-30.02,3.05,.16,.18,wood);
+box(0,5,-37,36,10,13,cream);box(0,10.1,-37,37,.5,14,roof);\n// Raised facade bands, corner pilasters and roof coping.\nbox(0,9.65,-30.38,36,.22,.22,white);box(0,.35,-30.38,36,.32,.22,trim);\nfor(const x of [-17.65,17.65,-12,12])box(x,5,-30.42,.28,9.3,.28,white);\nbox(0,1.6,-30.35,7,3.2,.35,trim);
+box(0,3.08,-30.02,3.05,.16,.18,wood);\nbox(0,3.45,-30.55,8,.22,1.1,roof);box(0,3.02,-31.02,8,.12,.12,trim);
 const entranceDoors=[];
 for(const side of [-1,1]){
  const hinge=new THREE.Group();hinge.position.set(side*1.45,0,-29.98);scene.add(hinge);
@@ -143,7 +150,7 @@ document.querySelector('#interact').onclick=()=>{
   document.querySelector('#msg').textContent=lines[Math.min(storyBeat-1,2)];
  }else document.querySelector('#msg').textContent='Okul girişine yaklaşınca ETKİLEŞİM tuşuna bas.';
 };
-const clock=new THREE.Clock();let elapsed=0;
+const clock=new THREE.Clock();let elapsed=0;\n// Subtle daylight variation and reflective window highlights.\nconst fillLight=new THREE.DirectionalLight(0xc7dfff,.42);fillLight.position.set(20,12,18);scene.add(fillLight);
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
 if(started){let speed=running?6:3;
 const inputX=(keys['a']||keys['arrowleft']?-1:0)+(keys['d']||keys['arrowright']?1:0)+moving.x;
@@ -159,7 +166,7 @@ const animatePerson=(person,phase,amount,pace)=>{
 students.forEach(s=>{s.g.position.x=s.baseX+Math.sin(elapsed*.6+s.phase)*.18;s.g.rotation.y=Math.sin(elapsed*.8+s.phase)*.14;animatePerson(s.g,s.phase,.12,2.4)});
 const walking=Math.min(1,Math.hypot(inputX,inputY)),pace=running?13:8,gait=walking*.55;animatePerson(player,0,gait,pace);
 player.position.y=walking>.05?Math.abs(Math.sin(elapsed*pace*2))*.035*walking:0;
-const target=new THREE.Vector3(player.position.x,1.25,player.position.z);const camPos=new THREE.Vector3(player.position.x+Math.sin(yaw)*3.4,2.5+pitch*2,player.position.z+Math.cos(yaw)*4.4);camera.position.lerp(camPos,.1);camera.lookAt(target.x,target.y,target.z-3);
+const target=new THREE.Vector3(player.position.x,1.3,player.position.z);const camPos=new THREE.Vector3(player.position.x+Math.sin(yaw)*3.0,2.45+pitch*2,player.position.z+Math.cos(yaw)*4.0);camera.position.lerp(camPos,.1);camera.lookAt(target.x,target.y,target.z-3);
 if(chapter===0){if(player.position.z< -22)document.querySelector('#msg').textContent='Okul girişindesin. Kapıya yaklaş ve ETKİLEŞİM tuşuna bas.';else if(player.position.z<3)document.querySelector('#msg').textContent='Bahçedeki öğrencilerin arasından okul girişine ilerle.';else document.querySelector('#msg').textContent='Bahçeyi geç ve okul girişine git.'}
 }
 renderer.render(scene,camera)}loop();
