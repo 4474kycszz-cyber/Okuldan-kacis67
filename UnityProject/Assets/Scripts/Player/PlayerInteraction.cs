@@ -23,7 +23,7 @@ namespace DarkSchool
         public void Interact()
         {
             if (!player) return;
-            if (yardGate && Vector3.Distance(player.position, yardGate.transform.position) < 7f)
+            if (yardGate && Vector3.Distance(player.position, yardGate.InteractionPoint) < 7f)
             {
                 yardGate.Open();
                 if (story) story.AdvanceAtGate();
