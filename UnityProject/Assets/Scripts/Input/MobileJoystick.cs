@@ -10,6 +10,12 @@ namespace DarkSchool
         [SerializeField, Range(0.1f, 1f)] private float handleRange = 0.7f;
         public Vector2 Value { get; private set; }
 
+        public void Configure(RectTransform backgroundRect, RectTransform handleRect)
+        {
+            background = backgroundRect;
+            handle = handleRect;
+        }
+
         public void OnPointerDown(PointerEventData eventData) => OnDrag(eventData);
 
         public void OnDrag(PointerEventData eventData)
