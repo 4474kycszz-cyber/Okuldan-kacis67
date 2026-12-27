@@ -9,6 +9,7 @@ This is an early Godot prototype scaffold, **not a finished or tested game**.
 
 ## Added so far
 - Godot 4 project and a first courtyard blockout.
+- School entrance sign reads **ZONGULDAK MERKEZ ORTAOKULU**; a simple entrance doorway is blocked in.
 - Third-person player placeholder and camera.
 - Touch joystick, camera-look area and run button scripts.
 - Directional sunlight, ambient environment, fog and SSAO settings.
