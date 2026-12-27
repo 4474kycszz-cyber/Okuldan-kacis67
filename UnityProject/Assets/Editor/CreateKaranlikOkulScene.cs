@@ -12,6 +12,15 @@ namespace DarkSchool.Editor
         [MenuItem("Karanlik Okul/Build Playable Scene")]
         public static void BuildScene()
         {
+            PlayerSettings.companyName = "DarkSchoolStudio";
+            PlayerSettings.productName = "Karanlik Okul";
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.darkschool.karanlikokul");
+            PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.iOS, "com.darkschool.karanlikokul");
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+            PlayerSettings.iOS.targetOSVersionString = "13.0";
+
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var root = new GameObject("KARANLIK OKUL — GAME");
             root.AddComponent<GameRuntimeBootstrap>();
