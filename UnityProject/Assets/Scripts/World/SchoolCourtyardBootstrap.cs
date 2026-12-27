@@ -104,7 +104,7 @@ namespace DarkSchool
             }
             var gate = gameObject.AddComponent<SchoolGate>();
             // Assign private serialized references through reflection-free public setup is added below.
-            gate.SendMessage("Configure", new object[] { leftPivot, rightPivot }, SendMessageOptions.DontRequireReceiver);
+            gate.Configure(leftPivot, rightPivot);
         }
 
         private void BuildYardDetails()
