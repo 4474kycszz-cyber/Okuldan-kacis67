@@ -88,6 +88,7 @@ func _build_player() -> void:
     camera.position = Vector3(0.0, 1.0, 5.5)
     camera.rotation_degrees.x = -10
     camera.current = true
+    camera.fov = 72.0
     camera_pivot.add_child(camera)
 
 func _build_lighting() -> void:
@@ -99,6 +100,13 @@ func _build_lighting() -> void:
     env.ambient_light_color = Color(0.48, 0.53, 0.60)
     env.ambient_light_energy = 0.65
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+    env.fog_enabled = true
+    env.fog_light_color = Color(0.58, 0.64, 0.68)
+    env.fog_density = 0.006
+    env.fog_sky_affect = 0.35
+    env.ssao_enabled = true
+    env.ssao_radius = 1.4
+    env.ssao_intensity = 1.1
     world_env.environment = env
     add_child(world_env)
 
@@ -156,6 +164,8 @@ func _make_student(pos: Vector3, index: int) -> void:
     var npc := Node3D.new()
     npc.name = "Student_%d" % index
     npc.position = pos
+    var idle_script = preload("res://Scripts/student_idle.gd")
+    npc.set_script(idle_script)
     add_child(npc)
     var torso := MeshInstance3D.new()
     var mesh := CapsuleMesh.new()
