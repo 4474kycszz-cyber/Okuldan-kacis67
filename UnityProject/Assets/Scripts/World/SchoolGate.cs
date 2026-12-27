@@ -15,7 +15,16 @@ namespace DarkSchool
         private bool isOpen;
         private Coroutine motion;
 
-        public void Configure(Transform left, Transform right)\n        {\n            leftLeaf = left;\n            rightLeaf = right;\n            leftClosed = leftLeaf ? leftLeaf.localRotation : Quaternion.identity;\n            rightClosed = rightLeaf ? rightLeaf.localRotation : Quaternion.identity;\n            ApplyPose(isOpen ? 1f : 0f);\n        }\n\n        private void Awake()
+        public void Configure(Transform left, Transform right)
+        {
+            leftLeaf = left;
+            rightLeaf = right;
+            leftClosed = leftLeaf ? leftLeaf.localRotation : Quaternion.identity;
+            rightClosed = rightLeaf ? rightLeaf.localRotation : Quaternion.identity;
+            ApplyPose(isOpen ? 1f : 0f);
+        }
+
+        private void Awake()
         {
             if (leftLeaf) leftClosed = leftLeaf.localRotation;
             if (rightLeaf) rightClosed = rightLeaf.localRotation;
