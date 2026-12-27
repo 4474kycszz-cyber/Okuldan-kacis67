@@ -141,21 +141,47 @@ namespace DarkSchool
                 var student = new GameObject("Student NPC " + (i + 1));
                 student.transform.SetParent(transform, false);
                 student.transform.localPosition = new Vector3(x, 0, z);
+                Material uniform = (i % 2 == 0) ? uniformA : uniformB;
+
                 var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                body.name = "Uniform body";
+                body.name = "Uniform torso";
                 body.transform.SetParent(student.transform, false);
-                body.transform.localPosition = new Vector3(0, 1.05f, 0);
-                body.transform.localScale = new Vector3(0.62f, 0.78f, 0.36f);
-                body.GetComponent<Renderer>().sharedMaterial = (i % 2 == 0) ? uniformA : uniformB;
+                body.transform.localPosition = new Vector3(0, 1.12f, 0);
+                body.transform.localScale = new Vector3(0.34f, 0.48f, 0.23f);
+                body.GetComponent<Renderer>().sharedMaterial = uniform;
+
                 var head = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 head.name = "Head";
                 head.transform.SetParent(student.transform, false);
-                head.transform.localPosition = new Vector3(0, 2.08f, 0);
-                head.transform.localScale = Vector3.one * 0.48f;
+                head.transform.localPosition = new Vector3(0, 2.02f, 0);
+                head.transform.localScale = new Vector3(0.23f, 0.27f, 0.23f);
                 head.GetComponent<Renderer>().sharedMaterial = skin;
+
+                Transform leftArm = MakeLimbPivot(student.transform, "Left arm", new Vector3(-0.23f, 1.52f, 0), uniform);
+                Transform rightArm = MakeLimbPivot(student.transform, "Right arm", new Vector3(0.23f, 1.52f, 0), uniform);
+                Transform leftLeg = MakeLimbPivot(student.transform, "Left leg", new Vector3(-0.105f, 0.78f, 0), darkMetal);
+                Transform rightLeg = MakeLimbPivot(student.transform, "Right leg", new Vector3(0.105f, 0.78f, 0), darkMetal);
+
                 var wander = student.AddComponent<SimpleStudentWander>();
                 wander.SetBounds(new Vector2(-13, -12), new Vector2(13, 7));
+                var rig = student.AddComponent<ProceduralStudentRig>();
+                rig.leftArm = leftArm; rig.rightArm = rightArm;
+                rig.leftLeg = leftLeg; rig.rightLeg = rightLeg; rig.head = head.transform;
             }
+        }
+
+        private Transform MakeLimbPivot(Transform parent, string label, Vector3 localPosition, Material material)
+        {
+            var pivot = new GameObject(label + " pivot").transform;
+            pivot.SetParent(parent, false);
+            pivot.localPosition = localPosition;
+            var limb = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            limb.name = label;
+            limb.transform.SetParent(pivot, false);
+            limb.transform.localPosition = new Vector3(0, -0.27f, 0);
+            limb.transform.localScale = new Vector3(0.17f, 0.31f, 0.17f);
+            limb.GetComponent<Renderer>().sharedMaterial = material;
+            return pivot;
         }
 
         private void BuildPlayerStart()
