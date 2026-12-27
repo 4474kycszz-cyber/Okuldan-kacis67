@@ -15,6 +15,8 @@ namespace DarkSchool
         private bool isOpen;
         private Coroutine motion;
 
+        public Vector3 InteractionPoint => leftLeaf && rightLeaf ? (leftLeaf.position + rightLeaf.position) * 0.5f : transform.position;
+
         public void Configure(Transform left, Transform right)
         {
             leftLeaf = left;
