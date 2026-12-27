@@ -46,30 +46,42 @@ namespace DarkSchool.Editor
         // CI entry point: creates the scene and builds an Android APK.
         public static void BuildAndroid()
         {
-            BuildScene();
-            EditorUserBuildSettings.SwitchActiveBuildTarget(
-                BuildTargetGroup.Android, BuildTarget.Android);
-            PlayerSettings.Android.targetArchitectures =
-                AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
-
-            var enabledScenes = System.Array.FindAll(
-                EditorBuildSettings.scenes, scene => scene.enabled);
-            var scenePaths = System.Array.ConvertAll(enabledScenes, scene => scene.path);
-            if (scenePaths.Length == 0)
-                throw new System.Exception("No enabled scenes were found for the Android build.");
-
-            System.IO.Directory.CreateDirectory("Builds/Android");
-            var options = new BuildPlayerOptions
+            try
             {
-                scenes = scenePaths,
-                locationPathName = "Builds/Android/KaranlikOkul.apk",
-                target = BuildTarget.Android,
-                options = BuildOptions.None
-            };
-            var report = BuildPipeline.BuildPlayer(options);
-            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
-                throw new System.Exception("Android build failed: " + report.summary.result);
-            Debug.Log("Android APK created at Builds/Android/KaranlikOkul.apk");
+                BuildScene();
+                EditorUserBuildSettings.SwitchActiveBuildTarget(
+                    BuildTargetGroup.Android, BuildTarget.Android);
+                PlayerSettings.Android.targetArchitectures =
+                    UnityEditor.Android.AndroidArchitecture.ARM64 |
+                    UnityEditor.Android.AndroidArchitecture.ARMv7;
+
+                var enabledScenes = System.Array.FindAll(
+                    EditorBuildSettings.scenes, scene => scene.enabled);
+                var scenePaths = System.Array.ConvertAll(enabledScenes, scene => scene.path);
+                if (scenePaths.Length == 0)
+                    throw new System.Exception("No enabled scenes were found for the Android build.");
+
+                var projectRoot = System.IO.Directory.GetParent(Application.dataPath).FullName;
+                var outputDirectory = System.IO.Path.Combine(projectRoot, "Builds", "Android");
+                System.IO.Directory.CreateDirectory(outputDirectory);
+                var options = new BuildPlayerOptions
+                {
+                    scenes = scenePaths,
+                    locationPathName = System.IO.Path.Combine(outputDirectory, "KaranlikOkul.apk"),
+                    target = BuildTarget.Android,
+                    options = BuildOptions.None
+                };
+                var report = BuildPipeline.BuildPlayer(options);
+                if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                    throw new System.Exception("Android build failed: " + report.summary.result);
+                Debug.Log("Android APK created: " + options.locationPathName);
+                EditorApplication.Exit(0);
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+                EditorApplication.Exit(1);
+            }
         }
     }
 }
