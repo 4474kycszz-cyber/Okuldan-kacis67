@@ -42,3 +42,11 @@ The next major work is replacing placeholder meshes with properly licensed reali
 ## Phone-only workflow
 
 GitHub stores the project but cannot run Unity. If you only have a phone, a compatible cloud Windows/macOS Unity environment or a trusted build service is needed to open the project, import assets, test it, and produce installable builds. iOS signing requires Apple's signing workflow.
+
+## Automated Android build (GitHub Actions)
+
+The repository now includes `.github/workflows/build-android.yml`. After a valid Unity license is configured as the repository Actions secret named `UNITY_LICENSE`, the workflow can build an Android APK when UnityProject changes or when manually started from the Actions tab. The APK is uploaded as an Actions artifact named `Karanlik-Okul-Android`.
+
+A repository maintainer must configure the Unity Personal license secret before the first successful build. Never put license contents, passwords, or access tokens in source files or chat. The workflow has been added, but it has **not yet completed a successful Unity build**.
+
+This automated workflow is only a build pipeline. It does not replace realistic character/environment assets, gameplay completion, device testing, or iOS signing.
