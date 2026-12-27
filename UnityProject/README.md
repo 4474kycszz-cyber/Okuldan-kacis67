@@ -1,26 +1,44 @@
-# Karanlık Okul — Unity mobile source
+# Karanlık Okul — Unity project source
 
-Targets: Android + iOS. Intended presentation: landscape, third-person over-the-shoulder.
+**Target:** Android + iOS, landscape, third-person over-the-shoulder camera.
 
-## Included source scripts
-- `Assets/Scripts/Input/MobileJoystick.cs`: touch joystick for a UI background/handle.
-- `Assets/Scripts/Player/ThirdPersonMobileController.cs`: CharacterController movement relative to the camera and optional Animator parameters.
-- `Assets/Scripts/World/SchoolGate.cs`: smooth two-leaf gate opening/closing.
-- `Assets/Scripts/Students/StudentAmbientMotion.cs`: subtle ambient idle movement for Animator-driven student characters.
+This repository now contains a Unity project skeleton and a runtime scene builder. It is a substantial gameplay foundation, but it is **not yet a finished commercial-quality game or a verified mobile build**.
 
-## Setup
-1. Create/open a Unity 6 3D project and copy this folder's `Assets` directory into it.
-2. Add a CharacterController to the player and assign the joystick and camera pivot in the Inspector.
-3. Create a Canvas joystick with background and handle RectTransforms; assign both to MobileJoystick.
-4. Put each gate leaf pivot at its hinge, assign both leaves to SchoolGate, and call `Open()` or `Toggle()` from an interaction trigger/button.
-5. Add an Animator to each student and assign a properly rigged character model. The student script only adds subtle idle motion; it does not create a character model or walking animation.
-6. Configure Android and iOS Build Profiles in Unity on a supported build machine/service.
+## Create the gameplay scene
 
-## Honest project status
-This repository contains source-code building blocks only. It is **not yet a complete Unity project or playable installable game**: there is no configured Unity scene, licensed realistic character/school asset pack, finished animation controller, audio, camera-look UI, QA, APK, or IPA. These scripts have not been compiled or device-tested here.
+1. Install the Unity Editor version listed in `ProjectSettings/ProjectVersion.txt` with Android Build Support. Add iOS Build Support if building on macOS.
+2. Open the `UnityProject` folder in Unity Hub.
+3. Wait for packages and scripts to compile.
+4. In Unity, choose **Karanlik Okul → Build Playable Scene** from the top menu.
+5. Open `Assets/Scenes/KaranlikOkul.unity` and press Play.
+6. For a phone build, choose File → Build Profiles, select Android or iOS, and configure signing/build settings.
 
-## Phone-only development limitation
-GitHub stores and versions the source; it does not run Unity or produce mobile app builds. Android/iOS packaging requires a compatible Unity build environment. iOS signing also requires Apple's signing workflow and certificates. A cloud build service may help, but it must be configured separately.
+The Editor menu command creates the initial scene and adds it to Build Settings. The runtime bootstrap creates the courtyard, school entrance, classroom blockout, player, camera, touch controls and story prompts.
 
-## Visual target
-Aim for high-quality physically based school architecture, rigged student characters, facial and locomotion animation, realistic lighting, and scalable Low/Medium/High quality settings. PUBG-level visual fidelity is a long-term asset and optimization target, not something these starter scripts provide by themselves.
+## Included gameplay systems
+
+- Runtime-generated school courtyard and classroom blockout.
+- Third-person camera rig with shoulder offset and touch look input.
+- CharacterController player movement and on-screen movement joystick.
+- Hold-to-run and action buttons.
+- Animated opening gate and double doors.
+- Story checkpoints and objective/subtitle progression.
+- Ambient student NPC movement and a temporary procedural student/player visual rig.
+
+## Controls
+
+- Left virtual joystick: move.
+- Drag the right side of the screen: rotate camera.
+- RUN: hold to run.
+- ACTION: open nearby doors and advance nearby story interactions.
+- Keyboard: WASD/arrow keys through Unity legacy input axes.
+
+## Honest quality and build status
+
+The generated people are still primitive placeholder meshes. The school and classroom are greybox/procedural geometry. There are no production-quality skinned human models, facial rigs, professional locomotion/mocap animations, finished soundscape, enemy AI, complete chapter, save system, graphics settings, device QA, APK or IPA yet. No Unity editor/compiler or physical-device build has been run from this chat, so compilation and runtime behavior still need verification in Unity.
+
+The next major work is replacing placeholder meshes with properly licensed realistic 3D assets, authoring a polished school environment, implementing the full story and enemy behavior, then profiling and optimizing on multiple Android/iOS devices. Source code alone cannot create those art assets or sign/install an iOS app.
+
+## Phone-only workflow
+
+GitHub stores the project but cannot run Unity. If you only have a phone, a compatible cloud Windows/macOS Unity environment or a trusted build service is needed to open the project, import assets, test it, and produce installable builds. iOS signing requires Apple's signing workflow.
