@@ -10,6 +10,9 @@ namespace DarkSchool
         [SerializeField] private bool buildOnStart = true;
         private SchoolStoryDirector story;
         private Text subtitle;
+        private SchoolGate _yardGate;
+        private SchoolDoorController _mainDoor;
+        private SchoolDoorController _classroomDoor;
         private Text objective;
 
         private void Start()
@@ -42,6 +45,7 @@ namespace DarkSchool
 
             SchoolDoorController mainDoor = MakeDoor(world.transform, "School entrance doors", new Vector3(0, 0, 10.95f), 2.5f, 3.5f);
             SchoolDoorController classDoor = MakeDoor(world.transform, "Classroom double doors", new Vector3(0, 0, 25f), 2.2f, 3.1f);
+            _mainDoor = mainDoor; _classroomDoor = classDoor;
             BuildClassroom(world.transform);
             story = gameObject.AddComponent<SchoolStoryDirector>();
 
@@ -58,6 +62,7 @@ namespace DarkSchool
             friendZone.AddComponent<StoryCheckpoint>().Configure(StoryCheckpoint.CheckpointType.Friend, story);
 
             var yardGate = world.GetComponent<SchoolGate>();
+            _yardGate = yardGate;
             var interaction = gameObject.AddComponent<PlayerInteraction>();
             interaction.Configure(null, yardGate, mainDoor, classDoor, story, subtitle);
             _pendingInteraction = interaction;
@@ -94,10 +99,7 @@ namespace DarkSchool
             _controller = controller;
             _cameraRig = rig;
             _playerTransform = player.transform;
-            if (_pendingInteraction) _pendingInteraction.Configure(player.transform,
-                FindObjectOfType<SchoolGate>(), FindObjectOfType<SchoolDoorController>(),
-                FindObjectsOfType<SchoolDoorController>().Length > 1 ? FindObjectsOfType<SchoolDoorController>()[1] : null,
-                story, subtitle);
+            if (_pendingInteraction) _pendingInteraction.Configure(player.transform, _yardGate, _mainDoor, _classroomDoor, story, subtitle);
         }
 
         private ThirdPersonMobileController _controller;
