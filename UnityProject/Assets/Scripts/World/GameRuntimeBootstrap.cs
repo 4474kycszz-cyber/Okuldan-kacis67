@@ -155,8 +155,8 @@ namespace DarkSchool
         {
             Material doorMat=MakeMaterial(label+" wood",new Color(.25f,.16f,.11f));
             var root=new GameObject(label);root.transform.SetParent(parent,false);root.transform.localPosition=position;
-            var left=new GameObject("Left leaf hinge").transform;left.SetParent(root.transform,false);left.localPosition=new Vector3(-.04f,0,0);
-            var right=new GameObject("Right leaf hinge").transform;right.SetParent(root.transform,false);right.localPosition=new Vector3(.04f,0,0);
+            var left=new GameObject("Left leaf hinge").transform;left.SetParent(root.transform,false);left.localPosition=new Vector3(-halfWidth,0,0);
+            var right=new GameObject("Right leaf hinge").transform;right.SetParent(root.transform,false);right.localPosition=new Vector3(halfWidth,0,0);
             Cube(left,"Left wooden door",new Vector3(halfWidth*.5f,height*.5f,0),new Vector3(halfWidth,height,.16f),doorMat);
             Cube(right,"Right wooden door",new Vector3(-halfWidth*.5f,height*.5f,0),new Vector3(halfWidth,height,.16f),doorMat);
             var controller=root.AddComponent<SchoolDoorController>();controller.Configure(left,right);
