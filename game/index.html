@@ -55,6 +55,19 @@ for(let x=-14;x<=14;x+=7){box(x,.2,14,3,.4,2,trim);for(let i=0;i<5;i++){const f=
 tree(-15,3);tree(15,5);tree(-16,-17);tree(16,-18);tree(-12,20);tree(13,22);
 box(13,2,-3,.15,4,.15,dark);box(13,4,-3,2,.15,.15,red);box(13,1,-3,2,.15,.15,red);
 const bike=new THREE.Group();for(const z of [-.65,.65]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(.42,.045,8,20),dark);wheel.position.set(0,.48,z);wheel.rotation.y=Math.PI/2;bike.add(wheel)}const frame=mat(0x477d9a);box(0,.8,0,.08,.08,1.3,frame,bike);box(0,.8,-.55,.08,.08,.7,frame,bike);box(0,.8,.55,.08,.08,.7,frame,bike);bike.position.set(-5,.05,1);scene.add(bike);
+// Classroom interior: enterable first-story room
+const room=new THREE.Group();scene.add(room);
+box(0,-.12,-48,18,.24,18,mat(0x8b795f),room);
+box(0,4.2,-57,18,8,.25,mat(0xd7d0c0),room);
+box(-9,4.2,-48,.25,8,18,mat(0xd7d0c0),room);box(9,4.2,-48,.25,8,18,mat(0xd7d0c0),room);
+box(0,8.25,-48,18,.25,18,mat(0xe8e2d5),room);
+box(0,2.5,-56.7,7,2.2,.15,mat(0x34534b),room);
+box(0,2.5,-56.55,6.7,1.9,.08,mat(0x183e38),room);
+box(0,1.2,-55.5,2.2,.12,1.1,wood,room);for(const x of [-.9,.9])for(const z of [-.4,.4])box(x,.58,-55.5+z,.09,1,.09,dark,room);
+for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=-6+col*4,z=-52+row*3;box(x,.85,z,1.8,.14,.85,wood,room);for(const dx of [-.72,.72])for(const dz of [-.28,.28])box(x+dx,.42,z+dz,.07,.85,.07,dark,room)}
+const teacher=human(0,-54,0x554d42,0x252525,.98);teacher.visible=false;teacher.position.set(0,0,-54);
+const classKids=[];for(let i=0;i<8;i++){const x=-6+(i%4)*4,z=-51+Math.floor(i/4)*3;const kid=human(x,z,colors[i%colors.length],0x30333a,.88);kid.visible=false;classKids.push(kid)}
+const ceilingLamp= new THREE.PointLight(0xffe5b7,1.5,24);ceilingLamp.position.set(0,7,-48);room.add(ceilingLamp);
 // students gathered in the yard; small idle motion
 const students=[];const colors=[0x345b85,0x8a5545,0x54745a,0x6b628e,0xb18b4c,0x526b78];
 for(let i=0;i<11;i++){const x=-10+(i%6)*3.8,z=9+Math.floor(i/6)*5;students.push({g:human(x,z,colors[i%colors.length],0x30333a,.92+Math.random()*.12),phase:i*.8,baseX:x,baseZ:z})}
@@ -66,16 +79,25 @@ stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCap
 const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId)});look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=Math.max(-.25,Math.min(.28,pitch+dy*.002))});look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
 const runBtn=document.querySelector('#run');runBtn.addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>running=false));
 document.querySelector('#begin').onclick=()=>{started=true;document.querySelector('#start').style.display='none';};
-document.querySelector('#interact').onclick=()=>{if(Math.hypot(player.position.x,player.position.z+30)<5){chapter=1;document.querySelector('#msg').textContent='Sınıfa girdin. Arkadaşların yerlerine geçiyor. Ders başlamak üzere...';}else{document.querySelector('#msg').textContent='Okul girişine yaklaşınca ETKİLEŞİM tuşuna bas.'}};
+let storyBeat=0;
+document.querySelector('#interact').onclick=()=>{
+ if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5){
+  chapter=1;player.position.set(0,0,-44);yaw=0;pitch=0;room.visible=true;teacher.visible=true;classKids.forEach(k=>k.visible=true);
+  document.querySelector('#msg').textContent='Sınıfa girdin. Arkadaşların sıralarına yerleşiyor.';
+ }else if(chapter===1){
+  storyBeat++;
+  const lines=['Arkadaşın: “Günaydın! Bugün ilk ders fen galiba.”','Öğretmen: “Herkes yerine geçsin, derse başlıyoruz.”','Koridordan tuhaf bir ses geliyor... Sınıftaki herkes kapıya dönüyor.'];
+  document.querySelector('#msg').textContent=lines[Math.min(storyBeat-1,2)];
+ }else document.querySelector('#msg').textContent='Okul girişine yaklaşınca ETKİLEŞİM tuşuna bas.';
+};
 const clock=new THREE.Clock();let elapsed=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-if(started){let speed=running?6:3;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-moving.y*speed*dt);player.position.addScaledVector(right,moving.x*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-17,17);player.position.z=THREE.MathUtils.clamp(player.position.z,-28,25);
+if(started){let speed=running?6:3;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-moving.y*speed*dt);player.position.addScaledVector(right,moving.x*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,chapter===1?-8:-17,chapter===1?8:17);player.position.z=THREE.MathUtils.clamp(player.position.z,chapter===1?-56:-28,chapter===1?-40:25);
 if(Math.abs(moving.x)+Math.abs(moving.y)>.08){player.rotation.y=yaw;player.position.y=Math.abs(Math.sin(elapsed*10))*.045}
 students.forEach(s=>{s.g.position.x=s.baseX+Math.sin(elapsed*.6+s.phase)*.18;s.g.rotation.y=Math.sin(elapsed*.8+s.phase)*.14;const swing=Math.sin(elapsed*2+s.phase)*.08;s.g.userData.arms.forEach((a,i)=>a.rotation.x=(i===0?1:-1)*swing);s.g.userData.legs.forEach((l,i)=>l.rotation.x=(i===0?-1:1)*swing*.5)}); 
  const walking=Math.min(1,Math.abs(moving.x)+Math.abs(moving.y));const gait=Math.sin(elapsed*(running?13:8))*walking*.48;player.userData.legs.forEach((l,i)=>l.rotation.x=(i===0?1:-1)*gait);player.userData.arms.forEach((a,i)=>a.rotation.x=(i===0?-1:1)*gait*.65);
 const target=new THREE.Vector3(player.position.x,1.25,player.position.z);const camPos=new THREE.Vector3(player.position.x+Math.sin(yaw)*3.4,2.5+pitch*2,player.position.z+Math.cos(yaw)*4.4);camera.position.lerp(camPos,.1);camera.lookAt(target.x,target.y,target.z-3);
 if(chapter===0){if(player.position.z< -22)document.querySelector('#msg').textContent='Okul girişindesin. Kapıya yaklaş ve ETKİLEŞİM tuşuna bas.';else if(player.position.z<3)document.querySelector('#msg').textContent='Bahçedeki öğrencilerin arasından okul girişine ilerle.';else document.querySelector('#msg').textContent='Bahçeyi geç ve okul girişine git.'}
-else document.querySelector('#msg').textContent='Ders başlamak üzere... (Hikâye prototipi)';
 }
 renderer.render(scene,camera)}loop();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
