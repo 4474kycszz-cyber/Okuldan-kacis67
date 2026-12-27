@@ -1,24 +1,27 @@
 # Karanlık Okul — Godot project
 
-This is the beginning of the Godot migration. It is **not a finished game**.
+This is an early Godot prototype scaffold, **not a finished or tested game**.
 
 ## Target
-- iPhone 11 first, with a touch-friendly landscape interface.
-- Browser-playable build is the first practical test target.
-- iOS app packaging requires an Apple build/signing workflow (normally macOS + Xcode or a suitable remote build service).
+- iPhone 11 first; landscape, touch controls.
+- Safari/browser-playable test is the first practical route.
+- Native iOS packaging requires an Apple signing/build workflow (normally macOS + Xcode or a suitable remote build service).
 
-## Current contents
-- Godot 4 project scaffold.
-- A basic 3D courtyard blockout, directional lighting, placeholder student shapes and a third-person player camera.
-- Keyboard controls for editor testing.
+## Added so far
+- Godot 4 project and a first courtyard blockout.
+- Third-person player placeholder and camera.
+- Touch joystick, camera-look area and run button scripts.
+- Directional sunlight, ambient environment, fog and SSAO settings.
+- Procedurally synthesized ambience, school-bell tone and placeholder footsteps.
+- Story objective/subtitle HUD and a simple interaction button.
+- Subtle idle sway for placeholder courtyard students.
 
-## Not implemented yet
-- Realistic licensed character and school assets.
-- Rigged walk/run/sit animations and NPC behavior.
-- Recorded dialogue, school ambience, bell, footsteps, doors and horror sound design.
-- Touch joystick and camera controls.
-- Story progression, classroom interior, enemy AI, save system, graphics settings.
-- iPhone Safari and iPhone 11 performance testing.
-- iOS export/signing.
+## Important limitations
+- This is still a greybox: the player and students are primitive shapes, not realistic human models.
+- The generated sound is synthesized placeholder audio, not recorded school ambience, voice acting or professional sound design.
+- The story button advances sample text; it is not yet connected to real world interactions or a complete chapter.
+- No rigged character animation, finished school interior, enemy AI, save system, settings menu or device QA yet.
+- Touch layout and scripts have not yet been run in Godot or tested on iPhone 11.
+- No iOS app build exists yet.
 
-The placeholder geometry is only a technical starting point. It must not be presented as the promised realistic final game. Add only assets with suitable licenses and optimize them for iPhone 11.
+Only use properly licensed assets and audio when replacing placeholders. Optimize lighting, effects, textures and model detail for iPhone 11.
