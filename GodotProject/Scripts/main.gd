@@ -146,16 +146,13 @@ func _make_entrance_sign() -> void:
     sign_text.name = "SchoolNameText"
     sign_text.text = "ZONGULDAK MERKEZ ORTAOKULU"
     sign_text.position = Vector3(0, 6.43, 13.575)
-    sign_text.font_size =  sixty_four()
+    sign_text.font_size = 64
     sign_text.pixel_size = 0.012
     sign_text.outline_size = 8
     sign_text.modulate = Color(0.98, 0.95, 0.82)
     sign_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     sign_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
     add_child(sign_text)
-
-func sixty_four() -> int:
-    return 64
 
 func _make_tree(pos: Vector3) -> void:
     var trunk := MeshInstance3D.new()
