@@ -8,10 +8,20 @@
 #start{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#08111dcc,#101820f5);z-index:4;padding:24px;text-align:center}#panel{max-width:410px}h1{letter-spacing:3px;color:#e5c18a}#start button{border-radius:12px;width:auto;height:auto;padding:15px 28px;font-size:15px;background:#6a4631}small{color:#d2d6d8;line-height:1.7}
 @media(orientation:portrait){#start:after{content:"Daha iyi deneyim için telefonu yatay çevir.";position:absolute;bottom:18px;color:#ddd;font-size:12px}}
 </style></head><body>
-<div id="start"><div id="panel"><h1>KARANLIK OKUL</h1><p><b>Bölüm 1 — Sıradan Bir Sabah</b></p><p>Okul bahçesi kalabalık. Zil çalmak üzere. Sınıfına gitmeden önce bahçeyi geçmelisin.</p><small>Sol joystick: yürü<br>Sağ taraf: kamerayı çevir<br>KOŞ: hızlan<br>ETKİLEŞİM: sınıf kapısında kullan</small><p><button id="begin">OKULA GİR</button></p><small>Mobil 3D hikâye prototipi · Bölüm 1</small></div></div>
+<div id="start"><div id="panel"><h1>KARANLIK OKUL</h1><p><b>Bölüm 1 — Sıradan Bir Sabah</b></p><p>Okul bahçesi kalabalık. Zil çalmak üzere. Sınıfına gitmeden önce bahçeyi geçmelisin.</p><small>Sol joystick: yürü<br>Sağ taraf: kamerayı çevir<br>KOŞ: hızlan<br>ETKİLEŞİM: kapı ve sınıfta kullan<br>Bilgisayar: WASD ile yürü, fare yerine sağ alanı sürükle</small><p><button id="begin">OKULA GİR</button></p><small>Mobil 3D hikâye prototipi · Bölüm 1</small></div></div>
 <div id="hud"><div id="top">KARANLIK OKUL · BÖLÜM 1</div><div id="msg">Bahçeyi geç ve okul girişine git.</div><div id="stick"><div id="nub"></div></div><div id="look"></div><div id="buttons"><button id="interact">ETKİLEŞİM</button><button id="run">KOŞ</button></div></div>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE;
+try {
+ THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (firstError) {
+ try { THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js'); }
+ catch (secondError) {
+  const panel = document.querySelector('#panel');
+  panel.innerHTML = '<h1>KARANLIK OKUL</h1><p>3D oyun motoru yüklenemedi.</p><small>İnternet bağlantını kontrol edip sayfayı yenile. Safari veya Chrome kullan.</small>';
+  throw secondError;
+ }
+}
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c2);scene.fog=new THREE.Fog(0x9bb4c2,35,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
@@ -96,12 +106,21 @@ for(let i=0;i<10;i++){
 }
 const player=human(0,13,0x2e527b,0x252b35,1.04);player.position.set(0,0,13);
 let yaw=0,pitch=0,moving={x:0,y:0},running=false,started=false,lookId=null,lastX=0,lastY=0,chapter=0;
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
 function stickMove(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=40;if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform=`translate(${dx}px,${dy}px)`;moving={x:dx/max,y:dy/max}}
 stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});function endStick(e){if(e.pointerId===stickId){stickId=null;moving={x:0,y:0};nub.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',endStick);stick.addEventListener('pointercancel',endStick);
 const look=document.querySelector('#look');look.addEventListener('pointerdown',e=>{lookId=e.pointerId;lastX=e.clientX;lastY=e.clientY;look.setPointerCapture(lookId)});look.addEventListener('pointermove',e=>{if(e.pointerId!==lookId)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;yaw-=dx*.005;pitch=Math.max(-.25,Math.min(.28,pitch+dy*.002))});look.addEventListener('pointerup',()=>lookId=null);look.addEventListener('pointercancel',()=>lookId=null);
 const runBtn=document.querySelector('#run');runBtn.addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>running=false));
-document.querySelector('#begin').onclick=()=>{started=true;document.querySelector('#start').style.display='none';};
+document.querySelector('#begin').onclick=()=>{
+ started=true;
+ document.querySelector('#start').style.display='none';
+ try { if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch(e) {}
+ try { if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(e) {}
+};
 let storyBeat=0;
 document.querySelector('#interact').onclick=()=>{
  if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5&&!doorsOpen){
@@ -118,8 +137,11 @@ document.querySelector('#interact').onclick=()=>{
 };
 const clock=new THREE.Clock();let elapsed=0;
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
-if(started){let speed=running?6:3;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-moving.y*speed*dt);player.position.addScaledVector(right,moving.x*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,chapter===1?-8:-17,chapter===1?8:17);player.position.z=THREE.MathUtils.clamp(player.position.z,chapter===1?-56:-28,chapter===1?-40:25);
-if(Math.abs(moving.x)+Math.abs(moving.y)>.08){player.rotation.y=yaw;player.position.y=Math.abs(Math.sin(elapsed*10))*.045}
+if(started){let speed=running?6:3;
+const inputX=(keys['a']||keys['arrowleft']?-1:0)+(keys['d']||keys['arrowright']?1:0)+moving.x;
+const inputY=(keys['w']||keys['arrowup']?-1:0)+(keys['s']||keys['arrowdown']?1:0)+moving.y;
+const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-inputY*speed*dt);player.position.addScaledVector(right,inputX*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,chapter===1?-8:-17,chapter===1?8:17);player.position.z=THREE.MathUtils.clamp(player.position.z,chapter===1?-56:-28,chapter===1?-40:25);
+if(Math.abs(inputX)+Math.abs(inputY)>.08){player.rotation.y=yaw;player.position.y=Math.abs(Math.sin(elapsed*10))*.045}
 const animatePerson=(person,phase,amount,pace)=>{
  const u=person.userData,cycle=elapsed*pace+phase,step=Math.sin(cycle)*amount;
  u.legs.forEach((leg,i)=>{const side=i===0?1:-1;leg.rotation.x=side*step;u.knees[i].rotation.x=Math.max(0,Math.sin(cycle+(i===0?0:Math.PI)))*amount*1.05;u.feet[i].rotation.x=-u.knees[i].rotation.x*.35});
@@ -127,7 +149,7 @@ const animatePerson=(person,phase,amount,pace)=>{
  u.torso.position.y=1.02+Math.abs(Math.sin(cycle*2))*.025*amount;u.torso.rotation.z=Math.sin(cycle)*.025*amount;u.head.rotation.z=Math.sin(cycle*.5)*.025*amount;
 };
 students.forEach(s=>{s.g.position.x=s.baseX+Math.sin(elapsed*.6+s.phase)*.18;s.g.rotation.y=Math.sin(elapsed*.8+s.phase)*.14;animatePerson(s.g,s.phase,.12,2.4)});
-const walking=Math.min(1,Math.hypot(moving.x,moving.y)),pace=running?13:8,gait=walking*.55;animatePerson(player,0,gait,pace);
+const walking=Math.min(1,Math.hypot(inputX,inputY)),pace=running?13:8,gait=walking*.55;animatePerson(player,0,gait,pace);
 player.position.y=walking>.05?Math.abs(Math.sin(elapsed*pace*2))*.035*walking:0;
 const target=new THREE.Vector3(player.position.x,1.25,player.position.z);const camPos=new THREE.Vector3(player.position.x+Math.sin(yaw)*3.4,2.5+pitch*2,player.position.z+Math.cos(yaw)*4.4);camera.position.lerp(camPos,.1);camera.lookAt(target.x,target.y,target.z-3);
 if(chapter===0){if(player.position.z< -22)document.querySelector('#msg').textContent='Okul girişindesin. Kapıya yaklaş ve ETKİLEŞİM tuşuna bas.';else if(player.position.z<3)document.querySelector('#msg').textContent='Bahçedeki öğrencilerin arasından okul girişine ilerle.';else document.querySelector('#msg').textContent='Bahçeyi geç ve okul girişine git.'}
