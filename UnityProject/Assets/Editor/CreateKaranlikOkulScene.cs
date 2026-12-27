@@ -43,6 +43,34 @@ namespace DarkSchool.Editor
             AssetDatabase.SaveAssets();
             Debug.Log("Karanlik Okul scene created. Press Play to test the runtime-built level.");
         }
+        // CI entry point: creates the scene and builds an Android APK.
+        public static void BuildAndroid()
+        {
+            BuildScene();
+            EditorUserBuildSettings.SwitchActiveBuildTarget(
+                BuildTargetGroup.Android, BuildTarget.Android);
+            PlayerSettings.Android.targetArchitectures =
+                AndroidArchitecture.ARM64 | AndroidArchitecture.ARMv7;
+
+            var enabledScenes = System.Array.FindAll(
+                EditorBuildSettings.scenes, scene => scene.enabled);
+            var scenePaths = System.Array.ConvertAll(enabledScenes, scene => scene.path);
+            if (scenePaths.Length == 0)
+                throw new System.Exception("No enabled scenes were found for the Android build.");
+
+            System.IO.Directory.CreateDirectory("Builds/Android");
+            var options = new BuildPlayerOptions
+            {
+                scenes = scenePaths,
+                locationPathName = "Builds/Android/KaranlikOkul.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(options);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)
+                throw new System.Exception("Android build failed: " + report.summary.result);
+            Debug.Log("Android APK created at Builds/Android/KaranlikOkul.apk");
+        }
     }
 }
 #endif
