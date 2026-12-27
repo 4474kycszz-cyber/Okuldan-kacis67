@@ -49,7 +49,21 @@ function human(x,z,shirt,pants,scale=1){
 function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2.5,8),wood);trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15-i*.12,1),leaf);crown.position.set(x+(i-1)*.35,3+Math.sin(i)*.25,z+(i%2)*.25);crown.castShadow=true;scene.add(crown)}}
 box(0,-.25,0,100,.5,100,grass);box(0,.02,5,13,.08,72,path);box(0,.08,-18,34,.16,20,concrete);
 // School building, entrance and windows
-box(0,5,-37,36,10,13,cream);box(0,10.1,-37,37,.5,14,roof);box(0,1.6,-30.35,7,3.2,.35,trim);box(0,1.6,-30.12,5.7,2.8,.15,wood);
+box(0,5,-37,36,10,13,cream);box(0,10.1,-37,37,.5,14,roof);box(0,1.6,-30.35,7,3.2,.35,trim);
+box(0,3.08,-30.02,3.05,.16,.18,wood);
+const entranceDoors=[];
+for(const side of [-1,1]){
+ const hinge=new THREE.Group();hinge.position.set(side*1.45,0,-29.98);scene.add(hinge);
+ box(-side*.72,1.48,0,1.44,2.82,.16,wood,hinge);
+ box(-side*.72,1.55,.09,1.22,2.45,.045,trim,hinge);
+ box(-side*.72,1.55,.12,1.08,2.28,.035,glass,hinge);
+ box(-side*.72,2.88,.14,1.2,.09,.055,trim,hinge);
+ const handle=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),mat(0xc6a45e));handle.position.set(-side*1.22,1.45,.16);hinge.add(handle);
+ entranceDoors.push({hinge,side});
+}
+for(const z of [-29.2,-28.35,-27.5])box(0,.12,z,5.8,.24,.8,concrete);
+let doorsOpen=false;
+function setDoorsOpen(open){doorsOpen=open;entranceDoors.forEach(d=>{d.hinge.rotation.y=open?-d.side*1.18:0})}
 for(let x=-15;x<=15;x+=5){if(Math.abs(x)<4)continue;box(x,5.5,-30.25,2.8,2.4,.18,glass);box(x,5.5,-30.1,3,.12,.12,white);box(x,5.5,-30.1,.12,2.5,.12,white)}
 for(let x=-14;x<=14;x+=4){box(x,1.7,-30.05,2.5,3,.16,glass);box(x,1.7,-29.94,.12,3,.12,white)}
 box(0,11,-30.2,12,1.2,.35,trim);const sign=box(0,11,-29.95,10,.72,.08,blue); 
@@ -75,6 +89,11 @@ const ceilingLamp= new THREE.PointLight(0xffe5b7,1.5,24);ceilingLamp.position.se
 // students gathered in the yard; small idle motion
 const students=[];const colors=[0x345b85,0x8a5545,0x54745a,0x6b628e,0xb18b4c,0x526b78];
 for(let i=0;i<11;i++){const x=-10+(i%6)*3.8,z=9+Math.floor(i/6)*5;students.push({g:human(x,z,colors[i%colors.length],0x30333a,.92+Math.random()*.12),phase:i*.8,baseX:x,baseZ:z})}
+for(let i=0;i<10;i++){
+ const side=i%2===0?-1:1,row=Math.floor(i/2),x=side*(3.2+(row%3)*1.25),z=-23.5-Math.floor(row/3)*1.65;
+ const g=human(x,z,colors[(i+2)%colors.length],0x30333a,.9+(i%3)*.035);
+ students.push({g,phase:2+i*.73,baseX:x,baseZ:z});
+}
 const player=human(0,13,0x2e527b,0x252b35,1.04);player.position.set(0,0,13);
 let yaw=0,pitch=0,moving={x:0,y:0},running=false,started=false,lookId=null,lastX=0,lastY=0,chapter=0;
 const stick=document.querySelector('#stick'),nub=document.querySelector('#nub');let stickId=null;
@@ -85,7 +104,10 @@ const runBtn=document.querySelector('#run');runBtn.addEventListener('pointerdown
 document.querySelector('#begin').onclick=()=>{started=true;document.querySelector('#start').style.display='none';};
 let storyBeat=0;
 document.querySelector('#interact').onclick=()=>{
- if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5){
+ if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5&&!doorsOpen){
+  setDoorsOpen(true);
+  document.querySelector('#msg').textContent='Okulun çift kanatlı giriş kapısı açıldı. İçeri girebilirsin.';
+ }else if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5&&doorsOpen){
   chapter=1;player.position.set(0,0,-44);yaw=0;pitch=0;room.visible=true;teacher.visible=true;classKids.forEach(k=>k.visible=true);
   document.querySelector('#msg').textContent='Sınıfa girdin. Arkadaşların sıralarına yerleşiyor.';
  }else if(chapter===1){
