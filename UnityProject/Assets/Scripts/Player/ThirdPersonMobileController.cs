@@ -20,6 +20,12 @@ namespace DarkSchool
         private Vector3 verticalVelocity;
         private float turnVelocity;
 
+        public void Configure(MobileJoystick joystick, Transform pivot)
+        {
+            moveStick = joystick;
+            cameraPivot = pivot;
+        }
+
         private void Awake() => controller = GetComponent<CharacterController>();
 
         private void Update()
