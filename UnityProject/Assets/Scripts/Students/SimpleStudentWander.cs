@@ -19,16 +19,16 @@ namespace DarkSchool
             PickTarget();
         }
 
-        private void Start() { phase = Random.Range(0f, 6.28f); PickTarget(); }
+        public bool IsMoving { get; private set; }\n\n        private void Start() { phase = Random.Range(0f, 6.28f); PickTarget(); }
 
         private void Update()
         {
             phase += Time.deltaTime * 2f;
-            if (pause > 0) { pause -= Time.deltaTime; return; }
+            if (pause > 0) { IsMoving = false; pause -= Time.deltaTime; return; }
             Vector3 delta = target - transform.position;
             delta.y = 0;
             if (delta.magnitude < 0.35f) { pause = Random.Range(pauseMin, pauseMax); PickTarget(); return; }
-            Vector3 direction = delta.normalized;
+            IsMoving = true;\n            Vector3 direction = delta.normalized;
             transform.position += direction * speed * Time.deltaTime;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), Time.deltaTime * 4f);
             // Small body bob until a rigged walking animation controller is assigned.
