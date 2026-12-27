@@ -17,32 +17,41 @@ concurrency:
 
 jobs:
   build-android:
-    name: Prepare license or build Android APK
+    name: Build Android APK (Unity license required)
     runs-on: ubuntu-latest
     env:
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
       UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
       UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
+      - name: Check Unity license configuration
+        id: license
+        shell: bash
+        run: |
+          if [ -z "$UNITY_LICENSE" ] || [ -z "$UNITY_EMAIL" ] || [ -z "$UNITY_PASSWORD" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Unity license setup is required"
+              echo ""
+              echo "No APK was built. Configure the repository Actions secrets:"
+              echo "- UNITY_LICENSE: contents of the activated Unity Personal .ulf license file"
+              echo "- UNITY_EMAIL: Unity account email"
+              echo "- UNITY_PASSWORD: Unity account password"
+              echo ""
+              echo "For a Personal license, activate Unity Hub on a computer once, then add these values under Settings → Secrets and variables → Actions. Do not share license contents or passwords in chat."
+              echo ""
+              echo "Official instructions: https://game.ci/docs/github/activation/"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
+        if: steps.license.outputs.ready == 'true'
         uses: actions/checkout@v4
 
-      - name: Request Unity Personal activation file
-        id: request-activation
-        if: env.UNITY_LICENSE == ''
-        uses: game-ci/unity-request-activation-file@v2
-
-      - name: Upload activation request
-        if: env.UNITY_LICENSE == ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: Unity-Activation-Request
-          path: ${{ steps.request-activation.outputs.filePath }}
-          if-no-files-found: error
-          retention-days: 7
-
       - name: Build with Unity
-        if: env.UNITY_LICENSE != ''
+        if: steps.license.outputs.ready == 'true'
         uses: game-ci/unity-builder@v4
         with:
           projectPath: UnityProject
@@ -52,10 +61,10 @@ jobs:
           androidAppBundle: false
 
       - name: Upload APK
-        if: env.UNITY_LICENSE != ''
+        if: steps.license.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Karanlik-Okul-Android
           path: UnityProject/Builds/Android/KaranlikOkul.apk
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
