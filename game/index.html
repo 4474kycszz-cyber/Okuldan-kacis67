@@ -123,6 +123,17 @@ for(let i=0;i<groundPositions.count;i++){
 groundGeometry.computeVertexNormals();
 const groundMesh=new THREE.Mesh(groundGeometry,grass);
 groundMesh.receiveShadow=true;groundMesh.castShadow=false;scene.add(groundMesh);
+// Lightweight courtyard dust particle system with gentle wind drift.
+const dustCount=180,dustPositions=new Float32Array(dustCount*3),dustVelocity=[];
+for(let i=0;i<dustCount;i++){
+ const x=(Math.random()-.5)*42,y=.35+Math.random()*5.5,z=(Math.random()-.5)*48;
+ dustPositions[i*3]=x;dustPositions[i*3+1]=y;dustPositions[i*3+2]=z;
+ dustVelocity.push({x:(Math.random()-.5)*.12,y:.025+Math.random()*.055,z:(Math.random()-.5)*.1,phase:Math.random()*Math.PI*2});
+}
+const dustGeometry=new THREE.BufferGeometry();
+dustGeometry.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));
+const dustMaterial=new THREE.PointsMaterial({color:0xd9d3bd,size:.045,transparent:true,opacity:.34,depthWrite:false,sizeAttenuation:true});
+const courtyardDust=new THREE.Points(dustGeometry,dustMaterial);courtyardDust.frustumCulled=false;scene.add(courtyardDust);
 box(0,.02,5,13,.08,72,path);box(0,.08,-18,34,.16,20,concrete);
 // Courtyard paving seams, drainage and edge curbs add scale and surface detail.
 for(let z=-27;z<28;z+=4)box(0,.067,z,12.8,.012,.025,mat(0x8f8879));
@@ -330,6 +341,15 @@ const clock=new THREE.Clock();let elapsed=0;
 // Subtle daylight variation and reflective window highlights.
 const fillLight=new THREE.DirectionalLight(0xc7dfff,.42);fillLight.position.set(20,12,18);scene.add(fillLight);
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+const dustAttr=dustGeometry.attributes.position;
+for(let i=0;i<dustCount;i++){
+ const v=dustVelocity[i],k=i*3;
+ dustAttr.array[k]+=v.x*dt+Math.sin(elapsed*.7+v.phase)*.008*dt;
+ dustAttr.array[k+1]+=v.y*dt;
+ dustAttr.array[k+2]+=v.z*dt;
+ if(dustAttr.array[k+1]>6.2){dustAttr.array[k+1]=.25;dustAttr.array[k]=(Math.random()-.5)*42;dustAttr.array[k+2]=(Math.random()-.5)*48;}
+}
+dustAttr.needsUpdate=true;
 if(started){let speed=running?6:3;
 const inputX=(keys['a']||keys['arrowleft']?-1:0)+(keys['d']||keys['arrowright']?1:0)+moving.x;
 const inputY=(keys['w']||keys['arrowup']?-1:0)+(keys['s']||keys['arrowdown']?1:0)+moving.y;
