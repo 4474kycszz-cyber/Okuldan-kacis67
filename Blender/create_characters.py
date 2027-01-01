@@ -61,7 +61,7 @@ def export_glb(filename, objects):
 
 
 def rig_and_animate(objects, creature=False):
-    """Create a lightweight rigid-weight skeleton and looping walk/run clips."""
+    """Create an exported skeletal rig with looping walk/run/sway animation clips."""
     bpy.ops.object.armature_add(enter_editmode=True, location=(0,0,0))
     arm=bpy.context.object
     arm.name="Ocu_Rig" if creature else "Student_Rig"
@@ -101,10 +101,10 @@ def rig_and_animate(objects, creature=False):
         side="L" if obj.location.x >= 0 else "R"
         if any(word in name for word in ("head","hood","hair","fringe","ear","eye")):
             target="Head"
-        elif "arm" in name:
-            target="UpperArm."+side
         elif "forearm" in name:
             target="Forearm."+side if not creature else "Hand."+side
+        elif "arm" in name:
+            target="UpperArm."+side
         elif "hand" in name:
             target="Hand."+side if creature else "Forearm."+side
         elif "thigh" in name or "long leg" in name:
@@ -160,8 +160,18 @@ def rig_and_animate(objects, creature=False):
             spine=arm.pose.bones.get("Spine")
             if spine:
                 spine.rotation_mode='XYZ'
-                spine.rotation_euler.z=math.sin(phase*2)*.025
+                spine.rotation_euler.z=math.sin(phase*2)*(.035 if creature else .025)
+                spine.rotation_euler.x=math.cos(phase*2)*(.018 if creature else .012)
                 spine.keyframe_insert(data_path="rotation_euler",frame=frame)
+            head=arm.pose.bones.get("Head")
+            if head:
+                head.rotation_mode='XYZ'
+                head.rotation_euler.z=math.sin(phase)*(.045 if creature else .025)
+                head.keyframe_insert(data_path="rotation_euler",frame=frame)
+            root=arm.pose.bones.get("Root")
+            if root and not creature:
+                root.location.z=abs(math.sin(phase*2))*.025
+                root.keyframe_insert(data_path="location",frame=frame)
         track=arm.animation_data.nla_tracks.new()
         track.name=name
         strip=track.strips.new(name,1,action)
