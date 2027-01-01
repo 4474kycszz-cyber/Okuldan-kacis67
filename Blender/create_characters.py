@@ -239,6 +239,34 @@ def main():
     oco=build_oco()
     oco=rig_and_animate(oco, creature=True)
     export_glb("oco.glb",oco)
-    print("Karanlik Okul: student.glb and oco.glb exported.")
+    # Export a real Blender displacement-style courtyard terrain.
+    verts=[]; faces=[]
+    size=100.0; steps=160
+    def height(x,y):
+        broad=math.sin(x*.19+y*.11)*.045+math.cos(y*.23-x*.08)*.035
+        detail=math.sin(x*.71+y*.43)*.018+math.cos(y*.83-x*.57)*.012
+        edge=max(0.0,min(1.0,(math.hypot(x,y)-27.0)/23.0))
+        return (broad+detail)*(1.0-edge*.72)
+    for j in range(steps+1):
+        y=-size/2+size*j/steps
+        for i in range(steps+1):
+            x=-size/2+size*i/steps
+            verts.append((x,y,height(x,y)))
+    stride=steps+1
+    for j in range(steps):
+        for i in range(steps):
+            a=j*stride+i; b=a+1; d=(j+1)*stride+i; cc=d+1
+            faces.append((a,d,cc,b))
+    mesh=bpy.data.meshes.new("Courtyard_Displacement_Mesh")
+    mesh.from_pydata(verts,[],faces); mesh.update()
+    terrain=bpy.data.objects.new("Courtyard_Displaced_Terrain",mesh)
+    bpy.context.collection.objects.link(terrain)
+    ground=mat("Courtyard grass - displaced",(.24,.34,.17),.92)
+    terrain.data.materials.append(ground)
+    for poly in mesh.polygons: poly.use_smooth=True
+    terrain["displacement_source"]="Procedural height field generated in Blender"
+    terrain["grid_resolution"]=str(steps)+" x "+str(steps)
+    export_glb("courtyard_terrain.glb",[terrain])
+    print("Karanlik Okul: student.glb, oco.glb and courtyard_terrain.glb exported.")
 
 main()
