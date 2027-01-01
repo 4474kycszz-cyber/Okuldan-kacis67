@@ -218,7 +218,7 @@ if(characterLoader){
  },undefined,error=>console.warn('Blender terrain unavailable; using procedural fallback:',error));
 }
 const characterMixers=[];
-let playerMixer=null,playerWalkAction=null;
+let playerMixer=null,playerWalkAction=null,playerRunAction=null,playerCurrentAction=null;
 function loadCharacterModel(group,url,scale=1){
  if(!characterLoader)return;
  characterLoader.load(url,gltf=>{
@@ -235,8 +235,14 @@ function loadCharacterModel(group,url,scale=1){
    const clip=gltf.animations.find(a=>a.name.includes(preferred))||gltf.animations[0];
    const action=mixer.clipAction(clip);
    action.play();
-   if(group===player){playerMixer=mixer;playerWalkAction=action;action.paused=true;}
-   else characterMixers.push(mixer);
+   if(group===player){
+    playerMixer=mixer;
+    playerWalkAction=mixer.clipAction(gltf.animations.find(a=>a.name.includes('Student_Walk'))||clip);
+    playerRunAction=mixer.clipAction(gltf.animations.find(a=>a.name.includes('Student_Run'))||clip);
+    playerWalkAction.play();playerRunAction.play();
+    playerWalkAction.paused=true;playerRunAction.paused=true;
+    playerCurrentAction=playerWalkAction;
+   } else characterMixers.push(mixer);
   }
  },undefined,error=>console.warn('Character asset could not be loaded:',url,error));
 }
@@ -337,8 +343,17 @@ const animatePerson=(person,phase,amount,pace)=>{
 };
 students.forEach(s=>{s.g.position.x=s.baseX+Math.sin(elapsed*.6+s.phase)*.18;s.g.position.y=terrainHeight(s.g.position.x,s.baseZ);s.g.rotation.y=Math.sin(elapsed*.8+s.phase)*.14;animatePerson(s.g,s.phase,.12,2.4)});
 const walking=Math.min(1,Math.hypot(inputX,inputY)),pace=running?13:8,gait=walking*.55;animatePerson(player,0,gait,pace);
- if(playerWalkAction)playerWalkAction.paused=walking<.05;
- if(playerMixer)playerMixer.update(dt);
+ if(playerMixer){
+  const desired=walking<.05?null:(running?playerRunAction:playerWalkAction);
+  if(desired!==playerCurrentAction){
+   if(playerCurrentAction)playerCurrentAction.fadeOut(.16);
+   if(desired){desired.reset().fadeIn(.16).play();}
+   playerCurrentAction=desired;
+  }
+  if(playerWalkAction)playerWalkAction.paused=desired!==playerWalkAction;
+  if(playerRunAction)playerRunAction.paused=desired!==playerRunAction;
+  playerMixer.update(dt);
+ }
  characterMixers.forEach(mixer=>mixer.update(dt));
 player.position.y=terrainHeight(player.position.x,player.position.z)+(walking>.05?Math.abs(Math.sin(elapsed*pace*2))*.035*walking:0);
 const target=new THREE.Vector3(player.position.x,1.3,player.position.z);const camPos=new THREE.Vector3(player.position.x+Math.sin(yaw)*3.0,2.45+pitch*2,player.position.z+Math.cos(yaw)*4.0);camera.position.lerp(camPos,.1);camera.lookAt(target.x,target.y,target.z-3);
