@@ -27,9 +27,7 @@ jobs:
       - name: Install Blender and exporter dependency
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
-          blender --background --python-expr "import ensurepip; ensurepip.bootstrap()"
-          blender --background --python-expr "import sys, subprocess; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', 'numpy'])"
+          sudo apt-get install -y blender python3-numpy
       - name: Generate GLB character models
         run: |
           blender --background --python-exit-code 1 --python Blender/create_characters.py
