@@ -51,7 +51,9 @@ jobs:
               doc = json.loads(data[20:20+chunk_length].decode("utf-8").rstrip(" \\t\\r\\n\\0"))
               assert doc.get("meshes"), f"{path} contains no meshes"
               assert doc.get("nodes"), f"{path} contains no nodes"
-              print(f"VALID {path}: {len(doc['meshes'])} meshes, {len(doc['nodes'])} nodes, {len(data)} bytes")
+              assert doc.get("skins"), f"{path} has no armature skin"
+              assert doc.get("animations"), f"{path} has no exported animation"
+              print(f"VALID {path}: {len(doc['meshes'])} meshes, {len(doc['skins'])} skins, {len(doc['animations'])} animations, {len(data)} bytes")
           PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
