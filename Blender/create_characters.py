@@ -48,10 +48,12 @@ def cube(name, loc, scale, material, bevel=.04):
     return o
 
 def export_glb(filename, objects):
+    out_dir=os.path.join(os.path.dirname(os.path.abspath(__file__)), 'exports')
+    os.makedirs(out_dir, exist_ok=True)
     bpy.ops.object.select_all(action='DESELECT')
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
-    bpy.ops.export_scene.gltf(filepath=os.path.join(os.path.dirname(bpy.data.filepath),filename),
+    bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir,filename),
         export_format='GLB', use_selection=True, export_apply=True)
 
 def build_student():
