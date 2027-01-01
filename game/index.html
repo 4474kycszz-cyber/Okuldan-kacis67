@@ -105,7 +105,27 @@ function human(x,z,shirt,pants,scale=1){
  }
  g.userData={arms,legs,elbows,knees,feet,head,torso};g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);return g
 }
-function tree(x,z){const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.3,2.5,8),wood);trunk.position.set(x,1.25,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(1.15-i*.12,1),leaf);crown.position.set(x+(i-1)*.35,3+Math.sin(i)*.25,z+(i%2)*.25);crown.castShadow=true;scene.add(crown)}}
+// GPU instancing batches repeated courtyard trees into two draw calls.
+const MAX_TREES=64;
+const treeTrunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.3,2.5,8),wood,MAX_TREES);
+treeTrunks.castShadow=true;treeTrunks.receiveShadow=true;scene.add(treeTrunks);
+const treeCrowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.15,1),leaf,MAX_TREES*3);
+treeCrowns.castShadow=true;treeCrowns.receiveShadow=true;scene.add(treeCrowns);
+let treeCount=0;
+const treeDummy=new THREE.Object3D();
+function tree(x,z){
+ if(treeCount>=MAX_TREES)return;
+ treeDummy.position.set(x,1.25,z);treeDummy.rotation.set(0,0,0);treeDummy.scale.set(1,1,1);treeDummy.updateMatrix();
+ treeTrunks.setMatrixAt(treeCount,treeDummy.matrix);
+ for(let i=0;i<3;i++){
+  treeDummy.position.set(x+(i-1)*.35,3+Math.sin(i)*.25,z+(i%2)*.25);
+  const s=1-i*.1;treeDummy.scale.set(s,s,s);treeDummy.updateMatrix();
+  treeCrowns.setMatrixAt(treeCount*3+i,treeDummy.matrix);
+ }
+ treeCount++;
+ treeTrunks.count=treeCount;treeCrowns.count=treeCount*3;
+ treeTrunks.instanceMatrix.needsUpdate=true;treeCrowns.instanceMatrix.needsUpdate=true;
+}
 // Displacement terrain: a subdivided ground mesh with subtle procedural height variation.
 function terrainHeight(x,z){
  const broad=Math.sin(x*.19+z*.11)*.045+Math.cos(z*.23-x*.08)*.035;
