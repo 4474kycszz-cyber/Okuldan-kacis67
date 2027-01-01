@@ -24,12 +24,17 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Install Blender
+      - name: Install Blender and exporter dependency
         run: |
           sudo apt-get update
           sudo apt-get install -y blender
+          blender --background --python-expr "import ensurepip; ensurepip.bootstrap()"
+          blender --background --python-expr "import sys, subprocess; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--upgrade', 'numpy'])"
       - name: Generate GLB character models
-        run: blender --background --python Blender/create_characters.py
+        run: |
+          blender --background --python-exit-code 1 --python Blender/create_characters.py
+          test -s Blender/exports/student.glb
+          test -s Blender/exports/oco.glb
       - name: Commit generated models
         run: |
           git config user.name "github-actions[bot]"
