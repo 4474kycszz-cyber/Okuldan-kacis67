@@ -3,6 +3,7 @@
 # Exports two GLB files beside this script: student.glb and oco.glb.
 import bpy, math, os
 from mathutils import Vector
+from mathutils import noise as blender_noise
 
 def clear_scene():
     bpy.ops.object.select_all(action='SELECT')
@@ -243,10 +244,14 @@ def main():
     verts=[]; faces=[]
     size=100.0; steps=160
     def height(x,y):
-        broad=math.sin(x*.19+y*.11)*.045+math.cos(y*.23-x*.08)*.035
-        detail=math.sin(x*.71+y*.43)*.018+math.cos(y*.83-x*.57)*.012
+        # Multi-octave procedural Perlin noise (FBM) plus subtle ridged detail.
+        p=Vector((x*.075+13.7,y*.075-8.2,2.4))
+        fbm=blender_noise.fractal(p,1.0,2.0,5,noise_basis='PERLIN_NEW')
+        ridge=1.0-abs(blender_noise.fractal(Vector((x*.19-4.1,y*.19+9.3,7.1)),1.0,2.0,3,noise_basis='PERLIN_NEW'))
+        micro=blender_noise.noise_vector(Vector((x*.42,y*.42,3.8)),noise_basis='PERLIN_NEW').z
         edge=max(0.0,min(1.0,(math.hypot(x,y)-27.0)/23.0))
-        return (broad+detail)*(1.0-edge*.72)
+        amplitude=(1.0-edge*.72)
+        return (fbm*.24+(ridge-.5)*.045+micro*.012)*amplitude
     for j in range(steps+1):
         y=-size/2+size*j/steps
         for i in range(steps+1):
