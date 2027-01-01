@@ -22,6 +22,7 @@ try {
   throw secondError;
  }
 }
+const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c2);scene.fog=new THREE.Fog(0x9bb4c2,35,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
@@ -146,6 +147,23 @@ for(let i=0;i<10;i++){
  students.push({g,phase:2+i*.73,baseX:x,baseZ:z});
 }
 const player=human(0,13,0x2e527b,0x252b35,1.04);player.position.set(0,0,13);
+/* Load Blender-authored GLB character assets when the build workflow has produced them. */
+const characterLoader=new GLTFLoader();
+function loadCharacterModel(group,url,scale=1){
+ characterLoader.load(url,gltf=>{
+  const model=gltf.scene;
+  model.scale.setScalar(scale);
+  model.position.set(0,0,0);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  group.clear();
+  group.add(model);
+  group.userData={modelImported:true};
+ },undefined,error=>console.warn('Character asset could not be loaded:',url,error));
+}
+students.forEach(s=>loadCharacterModel(s.g,'../Blender/exports/student.glb',.82));
+loadCharacterModel(player,'../Blender/exports/student.glb',.82);
+loadCharacterModel(shadowFigure,'../Blender/exports/oco.glb',.9);
+
 let yaw=0,pitch=0,moving={x:0,y:0},running=false,started=false,lookId=null,lastX=0,lastY=0,chapter=0;
 const keys={};
 addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase()))e.preventDefault();});
@@ -231,7 +249,7 @@ const inputY=(keys['w']||keys['arrowup']?-1:0)+(keys['s']||keys['arrowdown']?1:0
 const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,-inputY*speed*dt);player.position.addScaledVector(right,inputX*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,chapter===1?-8:-17,chapter===1?8:17);player.position.z=THREE.MathUtils.clamp(player.position.z,chapter===1?-56:-28,chapter===1?-40:25);
 if(Math.abs(inputX)+Math.abs(inputY)>.08){player.rotation.y=yaw;player.position.y=Math.abs(Math.sin(elapsed*10))*.045}
 const animatePerson=(person,phase,amount,pace)=>{
- const u=person.userData,cycle=elapsed*pace+phase,step=Math.sin(cycle)*amount;
+ const u=person.userData;if(!u.legs)return;const cycle=elapsed*pace+phase,step=Math.sin(cycle)*amount;
  u.legs.forEach((leg,i)=>{const side=i===0?1:-1;leg.rotation.x=side*step;u.knees[i].rotation.x=Math.max(0,Math.sin(cycle+(i===0?0:Math.PI)))*amount*1.05;u.feet[i].rotation.x=-u.knees[i].rotation.x*.35});
  u.arms.forEach((arm,i)=>{const side=i===0?-1:1;arm.rotation.x=side*step*.78;arm.rotation.z=(i===0?1:-1)*.035+Math.sin(cycle*.5+i)*.025;u.elbows[i].rotation.x=.12+Math.max(0,-step)*.35});
  u.torso.position.y=1.02+Math.abs(Math.sin(cycle*2))*.025*amount;u.torso.rotation.z=Math.sin(cycle)*.025*amount;u.head.rotation.z=Math.sin(cycle*.5)*.025*amount;
