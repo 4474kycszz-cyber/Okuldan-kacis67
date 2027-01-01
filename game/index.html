@@ -167,6 +167,16 @@ for(let i=0;i<10;i++){
 const player=human(0,13,0x2e527b,0x252b35,1.04);player.position.set(0,0,13);
 /* Load Blender-authored GLB character assets when the build workflow has produced them. */
 const characterLoader=GLTFLoader?new GLTFLoader():null;
+// Prefer the Blender-exported displaced terrain; keep the lightweight terrain mesh as fallback.
+if(characterLoader){
+ characterLoader.load('../Blender/exports/courtyard_terrain.glb',gltf=>{
+  const terrainModel=gltf.scene;
+  terrainModel.position.set(0,0,0);
+  terrainModel.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=false;}});
+  scene.add(terrainModel);
+  groundMesh.visible=false;
+ },undefined,error=>console.warn('Blender terrain unavailable; using procedural fallback:',error));
+}
 const characterMixers=[];
 let playerMixer=null,playerWalkAction=null;
 function loadCharacterModel(group,url,scale=1){
