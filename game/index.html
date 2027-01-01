@@ -119,7 +119,24 @@ box(0,1.2,-55.5,2.2,.12,1.1,wood,room);for(const x of [-.9,.9])for(const z of [-
 for(let row=0;row<3;row++)for(let col=0;col<4;col++){const x=-6+col*4,z=-52+row*3;box(x,.85,z,1.8,.14,.85,wood,room);for(const dx of [-.72,.72])for(const dz of [-.28,.28])box(x+dx,.42,z+dz,.07,.85,.07,dark,room)}
 const teacher=human(0,-54,0x554d42,0x252525,.98);teacher.visible=false;teacher.position.set(0,0,-54);
 const classKids=[];for(let i=0;i<8;i++){const x=-6+(i%4)*4,z=-51+Math.floor(i/4)*3;const kid=human(x,z,[0x345b85,0x8a5545,0x54745a,0x6b628e][i%4],0x30333a,.88);kid.visible=false;classKids.push(kid)}
+
 const ceilingLamp= new THREE.PointLight(0xffe5b7,1.5,24);ceilingLamp.position.set(0,7,-48);room.add(ceilingLamp);
+// A distant, non-graphic shadow figure for the first supernatural moment.
+const shadowFigure=new THREE.Group();
+const shadowMat=new THREE.MeshStandardMaterial({color:0x090d12,roughness:1});
+const shadowHead=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),shadowMat);shadowHead.position.y=1.72;shadowFigure.add(shadowHead);
+const shadowBody=new THREE.Mesh(new THREE.CapsuleGeometry(.29,.68,5,10),shadowMat);shadowBody.position.y=1.08;shadowFigure.add(shadowBody);
+for(const sx of [-1,1]){
+ const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.58,4,8),shadowMat);
+ arm.position.set(sx*.39,1.08,.015);arm.rotation.z=-sx*.18;shadowFigure.add(arm);
+ const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.105,.62,4,8),shadowMat);
+ leg.position.set(sx*.14,.38,0);shadowFigure.add(leg);
+}
+const hood=new THREE.Mesh(new THREE.SphereGeometry(.255,16,12),shadowMat);hood.scale.set(1,1.08,.95);hood.position.set(0,1.77,-.035);shadowFigure.add(hood);
+const eyeMat=new THREE.MeshBasicMaterial({color:0xb7c7c9});
+for(const sx of [-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.022,8,8),eyeMat);eye.position.set(sx*.075,1.75,.205);shadowFigure.add(eye)}
+shadowFigure.position.set(7.2,0,-54.5);shadowFigure.rotation.y=-.18;shadowFigure.visible=false;room.add(shadowFigure);
+
 // students gathered in the yard; small idle motion
 const students=[];const colors=[0x345b85,0x8a5545,0x54745a,0x6b628e,0xb18b4c,0x526b78];
 for(let i=0;i<11;i++){const x=-10+(i%6)*3.8,z=9+Math.floor(i/6)*5;students.push({g:human(x,z,colors[i%colors.length],0x30333a,.92+Math.random()*.12),phase:i*.8,baseX:x,baseZ:z})}
@@ -187,7 +204,9 @@ document.querySelector('#interact').onclick=()=>{
   if(storyBeat===2)playBell();
   if(storyBeat>=3&&!horrorTriggered){
    horrorTriggered=true;
-   document.querySelector('#msg').textContent='Işıklar bir an titredi. Koridordan uzun, metalik bir gıcırtı duyuldu...';
+   document.querySelector('#msg').textContent='Sınıfın arka tarafında karanlık bir siluet belirdi...';
+   shadowFigure.visible=true;
+   shadowFigure.position.x=7.2;
    playCreak();
    let flashes=0;
    const flicker=setInterval(()=>{
@@ -195,6 +214,10 @@ document.querySelector('#interact').onclick=()=>{
     flashes++;
     if(flashes>7){clearInterval(flicker);ceilingLamp.intensity=1.5;}
    },180);
+   setTimeout(()=>{
+    shadowFigure.visible=false;
+    document.querySelector('#msg').textContent='Siluet kayboldu. Öğretmen hiçbir şey fark etmemiş gibi...';
+   },3600);
   }
  }else document.querySelector('#msg').textContent='Okul girişine yaklaşınca ETKİLEŞİM tuşuna bas.';
 };
