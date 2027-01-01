@@ -33,14 +33,16 @@ jobs:
           blender --background --python-exit-code 1 --python Blender/create_characters.py
           test -s Blender/exports/student.glb
           test -s Blender/exports/oco.glb
+          test -s Blender/exports/courtyard_terrain.glb
       - name: Commit generated models
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Blender/exports/student.glb Blender/exports/oco.glb
+          git add Blender/exports/student.glb Blender/exports/oco.glb Blender/exports/courtyard_terrain.glb
           if git diff --cached --quiet; then
             echo "No generated asset changes."
           else
             git commit -m "Build Blender GLB character assets"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
