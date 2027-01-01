@@ -272,9 +272,32 @@ def main():
             uv_layer.data[loop_index].uv=((vx+size/2)/size,(vy+size/2)/size)
     terrain=bpy.data.objects.new("Courtyard_Displaced_Terrain",mesh)
     bpy.context.collection.objects.link(terrain)
-    ground=mat("Courtyard grass - displaced with procedural normal",(.24,.34,.17),.92)
+    ground=mat("Courtyard grass - full PBR",(.24,.34,.17),.92)
     nodes=ground.node_tree.nodes; links=ground.node_tree.links
     bs=nodes.get("Principled BSDF")
+    bs.inputs["Metallic"].default_value=.02
+    # Procedurally bake PBR base-color and roughness maps for reliable GLB export.
+    base_img=bpy.data.images.new("Courtyard_PBR_BaseColor",width=512,height=512,alpha=False)
+    base_img.colorspace_settings.name='sRGB'
+    rough_img=bpy.data.images.new("Courtyard_PBR_Roughness",width=512,height=512,alpha=False)
+    rough_img.colorspace_settings.name='Non-Color'
+    base_pixels=[]; rough_pixels=[]
+    for py in range(512):
+        y=-size/2+(py+.5)*texel
+        for px in range(512):
+            x=-size/2+(px+.5)*texel
+            n=blender_noise.fractal(Vector((x*.16+4.2,y*.16-2.7,5.4)),1.0,2.0,4,noise_basis='PERLIN_NEW')
+            patch=blender_noise.noise(Vector((x*.055-1.3,y*.055+7.8,2.1)),noise_basis='PERLIN_NEW')
+            shade=max(.62,min(1.28,.96+n*.38+patch*.12))
+            base_pixels.extend((.24*shade,.34*shade,.17*shade,1.0))
+            rough=max(.72,min(.99,.88+n*.08))
+            rough_pixels.extend((rough,rough,rough,1.0))
+    base_img.pixels.foreach_set(base_pixels);base_img.pack()
+    rough_img.pixels.foreach_set(rough_pixels);rough_img.pack()
+    base_tex=nodes.new("ShaderNodeTexImage");base_tex.image=base_img;base_tex.label="PBR Base Color"
+    rough_tex=nodes.new("ShaderNodeTexImage");rough_tex.image=rough_img;rough_tex.label="PBR Roughness";rough_tex.image.colorspace_settings.name='Non-Color'
+    links.new(base_tex.outputs["Color"],bs.inputs["Base Color"])
+    links.new(rough_tex.outputs["Color"],bs.inputs["Roughness"])
     # Bake a tangent-space normal map from the same procedural noise height field.
     normal_img=bpy.data.images.new("Courtyard_Procedural_Normal",width=512,height=512,alpha=False)
     normal_img.colorspace_settings.name='Non-Color'
@@ -299,7 +322,7 @@ def main():
     terrain.data.materials.append(ground)
     for poly in mesh.polygons: poly.use_smooth=True
     terrain["displacement_source"]="Multi-octave procedural noise height field"
-    terrain["normal_map"]="Generated tangent-space normal map"
+    terrain["normal_map"]="Generated tangent-space normal map"\n    terrain["pbr_maps"]="Base Color + Roughness + Metallic"
     terrain["grid_resolution"]=str(steps)+" x "+str(steps)
     export_glb("courtyard_terrain.glb",[terrain])
     print("Karanlik Okul: student.glb, oco.glb and courtyard_terrain.glb exported.")
