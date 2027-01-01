@@ -54,7 +54,127 @@ def export_glb(filename, objects):
     for o in objects:o.select_set(True)
     bpy.context.view_layer.objects.active=objects[0]
     bpy.ops.export_scene.gltf(filepath=os.path.join(out_dir,filename),
-        export_format='GLB', use_selection=True, export_apply=True)
+        export_format='GLB', use_selection=True, export_apply=True,
+        export_animations=True, export_nla_strips=True, export_force_sampling=True)
+
+
+
+def rig_and_animate(objects, creature=False):
+    """Create a lightweight rigid-weight skeleton and looping walk/run clips."""
+    bpy.ops.object.armature_add(enter_editmode=True, location=(0,0,0))
+    arm=bpy.context.object
+    arm.name="Ocu_Rig" if creature else "Student_Rig"
+    arm.data.name=arm.name+"_Skeleton"
+    edit=arm.data.edit_bones
+    edit.remove(edit[0])
+
+    def bone(name, head, tail, parent=None):
+        b=edit.new(name);b.head=head;b.tail=tail
+        if parent:b.parent=edit[parent]
+        return b.name
+
+    if creature:
+        bone("Root",(0,0,0),(0,0,.9))
+        bone("Spine",(0,0,.9),(0,0,1.85),"Root")
+        bone("Head",(0,0,1.85),(0,0,2.35),"Spine")
+        for side,sign in (("L",1),("R",-1)):
+            bone("UpperArm."+side,(sign*.31,0,1.75),(sign*.43,0,.82),"Spine")
+            bone("Hand."+side,(sign*.43,0,.82),(sign*.43,0,.68),"UpperArm."+side)
+            bone("Thigh."+side,(sign*.15,0,.95),(sign*.17,0,.48),"Root")
+            bone("Shin."+side,(sign*.17,0,.48),(sign*.17,0,.12),"Thigh."+side)
+    else:
+        bone("Root",(0,0,0),(0,0,.88))
+        bone("Spine",(0,0,.88),(0,0,1.55),"Root")
+        bone("Head",(0,0,1.55),(0,0,2.02),"Spine")
+        for side,sign in (("L",1),("R",-1)):
+            bone("UpperArm."+side,(sign*.25,0,1.45),(sign*.32,0,1.10),"Spine")
+            bone("Forearm."+side,(sign*.32,0,1.10),(sign*.34,0,.83),"UpperArm."+side)
+            bone("Thigh."+side,(sign*.12,0,.88),(sign*.13,0,.49),"Root")
+            bone("Shin."+side,(sign*.13,0,.49),(sign*.13,-.015,.12),"Thigh."+side)
+    bpy.ops.object.mode_set(mode='OBJECT')
+
+    for obj in objects:
+        if obj.type != 'MESH':
+            continue
+        name=obj.name.lower()
+        side="L" if obj.location.x >= 0 else "R"
+        if any(word in name for word in ("head","hood","hair","fringe","ear","eye")):
+            target="Head"
+        elif "arm" in name:
+            target="UpperArm."+side
+        elif "forearm" in name:
+            target="Forearm."+side if not creature else "Hand."+side
+        elif "hand" in name:
+            target="Hand."+side if creature else "Forearm."+side
+        elif "thigh" in name or "long leg" in name:
+            target="Thigh."+side
+        elif "shin" in name or "sneaker" in name or "cloak hem" in name:
+            target="Shin."+side
+        elif "neck" in name or "collar" in name:
+            target="Spine"
+        else:
+            target="Spine"
+        group=obj.vertex_groups.new(name=target)
+        if len(obj.data.vertices):
+            group.add(list(range(len(obj.data.vertices))),1.0,'REPLACE')
+        obj.parent=arm
+        mod=obj.modifiers.new("Character skeleton","ARMATURE")
+        mod.object=arm
+        obj.matrix_parent_inverse=arm.matrix_world.inverted()
+
+    def make_clip(name, stride, arm_swing, frames):
+        bpy.context.view_layer.objects.active=arm
+        action=bpy.data.actions.new(name)
+        arm.animation_data_create()
+        arm.animation_data.action=action
+        for frame in frames:
+            phase=(frame-1)/24.0*math.tau
+            for side in ("L","R"):
+                leg=arm.pose.bones.get("Thigh."+side)
+                shin=arm.pose.bones.get("Shin."+side)
+                upper=arm.pose.bones.get("UpperArm."+side)
+                fore=arm.pose.bones.get("Forearm."+side)
+                hand=arm.pose.bones.get("Hand."+side)
+                offset=0 if side=="L" else math.pi
+                if leg:
+                    leg.rotation_mode='XYZ'
+                    leg.rotation_euler.x=math.sin(phase+offset)*stride
+                    leg.keyframe_insert(data_path="rotation_euler",frame=frame)
+                if shin:
+                    shin.rotation_mode='XYZ'
+                    shin.rotation_euler.x=max(0,math.sin(phase+offset))*stride*.65
+                    shin.keyframe_insert(data_path="rotation_euler",frame=frame)
+                if upper:
+                    upper.rotation_mode='XYZ'
+                    upper.rotation_euler.x=-math.sin(phase+offset)*arm_swing
+                    upper.keyframe_insert(data_path="rotation_euler",frame=frame)
+                if fore:
+                    fore.rotation_mode='XYZ'
+                    fore.rotation_euler.x=.12+max(0,math.sin(phase+offset))*stride*.18
+                    fore.keyframe_insert(data_path="rotation_euler",frame=frame)
+                if hand:
+                    hand.rotation_mode='XYZ'
+                    hand.rotation_euler.x=.08*math.sin(phase+offset)
+                    hand.keyframe_insert(data_path="rotation_euler",frame=frame)
+            spine=arm.pose.bones.get("Spine")
+            if spine:
+                spine.rotation_mode='XYZ'
+                spine.rotation_euler.z=math.sin(phase*2)*.025
+                spine.keyframe_insert(data_path="rotation_euler",frame=frame)
+        track=arm.animation_data.nla_tracks.new()
+        track.name=name
+        strip=track.strips.new(name,1,action)
+        strip.action_frame_start=1
+        strip.action_frame_end=25
+        arm.animation_data.action=None
+
+    if creature:
+        make_clip("Ocu_Sway",.12,.08,[1,7,13,19,25])
+        make_clip("Ocu_Walk",.42,.24,[1,7,13,19,25])
+    else:
+        make_clip("Student_Walk",.48,.32,[1,7,13,19,25])
+        make_clip("Student_Run",.82,.52,[1,7,13,19,25])
+    return objects+[arm]
 
 def build_student():
     skin=mat("Skin - warm natural",(.55,.34,.23))
@@ -110,12 +230,14 @@ def main():
     clear_scene()
     # Character one
     student=build_student()
+    student=rig_and_animate(student, creature=False)
     export_glb("student.glb",student)
     # Remove first character before making the creature
     bpy.ops.object.select_all(action='DESELECT')
     for o in student:o.select_set(True)
     bpy.ops.object.delete()
     oco=build_oco()
+    oco=rig_and_animate(oco, creature=True)
     export_glb("oco.glb",oco)
     print("Karanlik Okul: student.glb and oco.glb exported.")
 
