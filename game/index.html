@@ -22,13 +22,17 @@ try {
   throw secondError;
  }
 }
+// Shadow-map quality tuned for mobile: one bounded directional shadow with soft PCF filtering.
 let GLTFLoader=null;
 try { ({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')); } catch(loaderError) { console.warn('GLTFLoader unavailable; using built-in characters:',loaderError); }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c2);scene.fog=new THREE.Fog(0x9bb4c2,35,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xe6f2ff,0x59614b,1.8));
-const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-18,28,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.bias=-0.00025;scene.add(sun);
+const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-18,28,12);sun.castShadow=true;
+sun.shadow.mapSize.set(Math.min(2048,renderer.capabilities.maxTextureSize),Math.min(2048,renderer.capabilities.maxTextureSize));
+sun.shadow.camera.left=-32;sun.shadow.camera.right=32;sun.shadow.camera.top=32;sun.shadow.camera.bottom=-32;sun.shadow.camera.near=1;sun.shadow.camera.far=90;sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025;sun.shadow.radius=3;scene.add(sun);
 const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
 function makeSurfaceTexture(base,seed=1,scale=1){
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=512;const ctx=canvas.getContext('2d');ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
