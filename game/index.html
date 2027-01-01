@@ -145,7 +145,34 @@ document.querySelector('#begin').onclick=()=>{
  try { if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch(e) {}
  try { if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(e) {}
 };
-let storyBeat=0;
+let storyBeat=0, audioCtx=null, ambienceGain=null, horrorTriggered=false;
+function startAudio(){
+ if(audioCtx)return;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audioCtx=new AC();
+ const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type='sine';osc.frequency.value=48;gain.gain.value=.018;
+ osc.connect(gain);gain.connect(audioCtx.destination);osc.start();ambienceGain=gain;
+}
+function playBell(){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime;
+ [440,554,659].forEach((f,i)=>{
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(f,now);
+  g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.12,now+.04);
+  g.gain.exponentialRampToValueAtTime(.0001,now+2.2);
+  o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+2.25);
+ });
+}
+function playCreak(){
+ if(!audioCtx)return;
+ const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='sawtooth';o.frequency.setValueAtTime(170,now);o.frequency.exponentialRampToValueAtTime(62,now+1.4);
+ g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.055,now+.12);g.gain.exponentialRampToValueAtTime(.0001,now+1.6);
+ o.connect(g);g.connect(audioCtx.destination);o.start(now);o.stop(now+1.7);
+}
 document.querySelector('#interact').onclick=()=>{
  if(chapter===0&&Math.hypot(player.position.x,player.position.z+30)<5&&!doorsOpen){
   setDoorsOpen(true);
@@ -157,6 +184,18 @@ document.querySelector('#interact').onclick=()=>{
   storyBeat++;
   const lines=['Arkadaşın: “Günaydın! Bugün ilk ders fen galiba.”','Öğretmen: “Herkes yerine geçsin, derse başlıyoruz.”','Koridordan tuhaf bir ses geliyor... Sınıftaki herkes kapıya dönüyor.'];
   document.querySelector('#msg').textContent=lines[Math.min(storyBeat-1,2)];
+  if(storyBeat===2)playBell();
+  if(storyBeat>=3&&!horrorTriggered){
+   horrorTriggered=true;
+   document.querySelector('#msg').textContent='Işıklar bir an titredi. Koridordan uzun, metalik bir gıcırtı duyuldu...';
+   playCreak();
+   let flashes=0;
+   const flicker=setInterval(()=>{
+    ceilingLamp.intensity=flashes%2?1.5:.12;
+    flashes++;
+    if(flashes>7){clearInterval(flicker);ceilingLamp.intensity=1.5;}
+   },180);
+  }
  }else document.querySelector('#msg').textContent='Okul girişine yaklaşınca ETKİLEŞİM tuşuna bas.';
 };
 const clock=new THREE.Clock();let elapsed=0;
