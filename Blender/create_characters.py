@@ -292,6 +292,7 @@ def main():
     rough_img=bpy.data.images.new("Courtyard_PBR_Roughness",width=512,height=512,alpha=False)
     rough_img.colorspace_settings.name='Non-Color'
     base_pixels=[]; rough_pixels=[]
+    texel=size/512.0
     for py in range(512):
         y=-size/2+(py+.5)*texel
         for px in range(512):
@@ -332,7 +333,8 @@ def main():
     terrain.data.materials.append(ground)
     for poly in mesh.polygons: poly.use_smooth=True
     terrain["displacement_source"]="Multi-octave procedural noise height field"
-    terrain["normal_map"]="Generated tangent-space normal map"\n    terrain["pbr_maps"]="Base Color + Roughness + Metallic"
+    terrain["normal_map"]="Generated tangent-space normal map"
+    terrain["pbr_maps"]="Base Color + Roughness + Metallic"
     terrain["grid_resolution"]=str(steps)+" x "+str(steps)
     export_glb("courtyard_terrain.glb",[terrain])
     print("Karanlik Okul: student.glb, oco.glb and courtyard_terrain.glb exported.")
