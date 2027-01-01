@@ -153,6 +153,7 @@ const characterLoader=GLTFLoader?new GLTFLoader():null;
 const characterMixers=[];
 let playerMixer=null,playerWalkAction=null;
 function loadCharacterModel(group,url,scale=1){
+ if(!characterLoader)return;
  characterLoader.load(url,gltf=>{
   const model=gltf.scene;
   model.scale.setScalar(scale);
@@ -188,6 +189,7 @@ const look=document.querySelector('#look');look.addEventListener('pointerdown',e
 const runBtn=document.querySelector('#run');runBtn.addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>running=false));
 document.querySelector('#begin').onclick=()=>{
  started=true;
+ startAudio();
  document.querySelector('#start').style.display='none';
  try { if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); } catch(e) {}
  try { if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); } catch(e) {}
