@@ -22,7 +22,8 @@ try {
   throw secondError;
  }
 }
-let GLTFLoader=null;\ntry { ({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')); } catch(loaderError) { console.warn('GLTFLoader unavailable; using built-in characters:',loaderError); }
+let GLTFLoader=null;
+try { ({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js')); } catch(loaderError) { console.warn('GLTFLoader unavailable; using built-in characters:',loaderError); }
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb4c2);scene.fog=new THREE.Fog(0x9bb4c2,35,105);
 const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,180);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
