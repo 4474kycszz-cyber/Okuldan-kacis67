@@ -264,12 +264,42 @@ def main():
             faces.append((a,d,cc,b))
     mesh=bpy.data.meshes.new("Courtyard_Displacement_Mesh")
     mesh.from_pydata(verts,[],faces); mesh.update()
+    uv_layer=mesh.uv_layers.new(name="TerrainUV")
+    for poly in mesh.polygons:
+        for loop_index in poly.loop_indices:
+            vi=mesh.loops[loop_index].vertex_index
+            vx,vy,_=verts[vi]
+            uv_layer.data[loop_index].uv=((vx+size/2)/size,(vy+size/2)/size)
     terrain=bpy.data.objects.new("Courtyard_Displaced_Terrain",mesh)
     bpy.context.collection.objects.link(terrain)
-    ground=mat("Courtyard grass - displaced",(.24,.34,.17),.92)
+    ground=mat("Courtyard grass - displaced with procedural normal",(.24,.34,.17),.92)
+    nodes=ground.node_tree.nodes; links=ground.node_tree.links
+    bs=nodes.get("Principled BSDF")
+    # Bake a tangent-space normal map from the same procedural noise height field.
+    normal_img=bpy.data.images.new("Courtyard_Procedural_Normal",width=512,height=512,alpha=False)
+    normal_img.colorspace_settings.name='Non-Color'
+    pixels=[]
+    texel=size/512.0
+    for py in range(512):
+        y=-size/2+(py+.5)*texel
+        for px in range(512):
+            x=-size/2+(px+.5)*texel
+            dx=(height(x+texel,y)-height(x-texel,y))/(2*texel)
+            dy=(height(x,y+texel)-height(x,y-texel))/(2*texel)
+            nx,ny,nz=-dx*2.8,-dy*2.8,1.0
+            length=math.sqrt(nx*nx+ny*ny+nz*nz)
+            pixels.extend((nx/length*.5+.5,ny/length*.5+.5,nz/length*.5+.5,1.0))
+    normal_img.pixels.foreach_set(pixels)
+    normal_img.pack()
+    tex=nodes.new("ShaderNodeTexImage");tex.image=normal_img;tex.label="Generated terrain normal map"
+    tex.interpolation='Linear'
+    normal=nodes.new("ShaderNodeNormalMap");normal.space='TANGENT';normal.inputs["Strength"].default_value=.72
+    links.new(tex.outputs["Color"],normal.inputs["Color"])
+    links.new(normal.outputs["Normal"],bs.inputs["Normal"])
     terrain.data.materials.append(ground)
     for poly in mesh.polygons: poly.use_smooth=True
-    terrain["displacement_source"]="Procedural height field generated in Blender"
+    terrain["displacement_source"]="Multi-octave procedural noise height field"
+    terrain["normal_map"]="Generated tangent-space normal map"
     terrain["grid_resolution"]=str(steps)+" x "+str(steps)
     export_glb("courtyard_terrain.glb",[terrain])
     print("Karanlik Okul: student.glb, oco.glb and courtyard_terrain.glb exported.")
